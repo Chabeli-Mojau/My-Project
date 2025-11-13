@@ -1,0 +1,325 @@
+// Overview Cards
+.overview-grid {
+  padding: 16px;
+}
+
+.overview-card {
+  margin: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  
+  &.farmers {
+    border-left: 4px solid var(--ion-color-primary);
+  }
+  
+  &.livestock {
+    border-left: 4px solid var(--ion-color-success);
+  }
+  
+  &.veterinarians {
+    border-left: 4px solid var(--ion-color-warning);
+  }
+  
+  &.health {
+    border-left: 4px solid var(--ion-color-danger);
+  }
+}
+
+.overview-content {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.overview-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  
+  ion-icon {
+    font-size: 24px;
+    color: white;
+  }
+  
+  .overview-card.farmers & {
+    background: var(--ion-color-primary);
+  }
+  
+  .overview-card.livestock & {
+    background: var(--ion-color-success);
+  }
+  
+  .overview-card.veterinarians & {
+    background: var(--ion-color-warning);
+  }
+  
+  .overview-card.health & {
+    background: var(--ion-color-danger);
+  }
+}
+
+.overview-info {
+  flex: 1;
+  
+  h3 {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--ion-color-dark);
+  }
+  
+  p {
+    margin: 0 0 4px 0;
+    color: var(--ion-color-medium);
+    font-size: 14px;
+  }
+  
+  small {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    
+    &.positive {
+      color: var(--ion-color-success);
+    }
+    
+    &.negative {
+      color: var(--ion-color-danger);
+    }
+    
+    ion-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+// Charts
+.charts-grid {
+  padding: 16px;
+}
+
+.chart-card {
+  margin: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+// Data Sections
+.data-grid {
+  padding: 16px;
+}
+
+.data-card {
+  margin: 8px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.data-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 12px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.farmer-avatar {
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+  color: white;
+  font-weight: bold;
+}
+
+.vet-avatar {
+  background: linear-gradient(135deg, #ff9800, #ff5722);
+  color: white;
+  font-weight: bold;
+}
+
+.livestock-count {
+  font-size: 12px;
+  color: var(--ion-color-primary);
+  font-weight: 500;
+}
+
+.region {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+.join-date {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: capitalize;
+  
+  &.active {
+    background: var(--ion-color-success-tint);
+    color: var(--ion-color-success-shade);
+  }
+  
+  &.inactive {
+    background: var(--ion-color-medium-tint);
+    color: var(--ion-color-medium-shade);
+  }
+}
+
+// Activities
+.activity-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 12px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  
+  ion-icon {
+    font-size: 20px;
+    color: white;
+  }
+  
+  &.registration {
+    background: var(--ion-color-primary);
+  }
+  
+  &.livestock {
+    background: var(--ion-color-success);
+  }
+  
+  &.health {
+    background: var(--ion-color-danger);
+  }
+  
+  &.veterinarian {
+    background: var(--ion-color-warning);
+  }
+  
+  &.system {
+    background: var(--ion-color-medium);
+  }
+}
+
+.activity-time {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
+
+// Quick Actions
+.quick-actions-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.actions-grid {
+  padding: 8px;
+}
+
+.action-button {
+  margin: 4px;
+  --border-radius: 8px;
+  height: 48px;
+  
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+// Sidebar
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--ion-color-light-shade);
+  
+  ion-item {
+    --background: transparent;
+    
+    ion-label {
+      p {
+        margin: 2px 0;
+        font-size: 12px;
+        color: var(--ion-color-medium);
+        
+        &:first-child {
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+// Admin Avatar
+.admin-avatar {
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+  color: white;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Utility Classes
+.text-center {
+  text-align: center;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .overview-grid {
+    padding: 8px;
+  }
+  
+  .charts-grid {
+    padding: 8px;
+  }
+  
+  .data-grid {
+    padding: 8px;
+  }
+  
+  .quick-actions-card {
+    margin: 8px;
+  }
+  
+  .chart-container {
+    height: 250px;
+  }
+}
+
+// Active Menu Item
+.active {
+  --background: var(--ion-color-primary);
+  --color: white;
+  
+  ion-icon {
+    color: white;
+  }
+}

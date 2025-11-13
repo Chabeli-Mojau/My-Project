@@ -1,0 +1,380 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/farmer-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Market Access</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Segment Tabs -->
+  <ion-segment [value]="selectedTab" (ionChange)="onTabChange($event)">
+    <ion-segment-button value="browse">
+      <ion-label>Browse</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="my-listings">
+      <ion-label>My Listings</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="create">
+      <ion-label>Create</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Loading market data...</p>
+  </div>
+
+  <!-- Browse Listings Tab -->
+  <div *ngIf="!loading && selectedTab === 'browse'">
+    <!-- Search and Filters -->
+    <ion-card class="filters-card">
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12">
+              <ion-searchbar 
+                placeholder="Search listings..." 
+                (ionInput)="onSearchChange($event)"
+                animated>
+              </ion-searchbar>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label>Category</ion-label>
+                <ion-select [value]="selectedCategory" (ionChange)="onCategoryChange($event)">
+                  <ion-select-option *ngFor="let category of categories" [value]="category.value">
+                    {{ category.label }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label>Price Range: M {{ priceRange.lower }} - M {{ priceRange.upper }}</ion-label>
+                <ion-range 
+                  [dualKnobs]="true" 
+                  [min]="0" 
+                  [max]="10000" 
+                  [step]="100"
+                  [value]="priceRange"
+                  (ionChange)="onPriceRangeChange($event)">
+                </ion-range>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Listings Grid -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Available Listings ({{ filteredListings.length }})</ion-card-title>
+        <ion-card-subtitle>Connect with sellers across Lesotho</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6" size-lg="4" *ngFor="let listing of filteredListings">
+              <ion-card class="listing-card" (click)="viewListingDetails(listing)">
+                <div class="listing-image">
+                  <div class="category-badge" [class]="getStatusColor(listing.status)">
+                    <ion-icon [name]="getCategoryIcon(listing.category)"></ion-icon>
+                    {{ listing.category | titlecase }}
+                  </div>
+                  <div class="price-tag">
+                    {{ formatPrice(listing.price) }}
+                  </div>
+                </div>
+
+                <ion-card-header>
+                  <ion-card-title class="listing-title">{{ listing.title }}</ion-card-title>
+                  <ion-card-subtitle>
+                    {{ listing.animalType | titlecase }} • {{ listing.breed }}
+                  </ion-card-subtitle>
+                </ion-card-header>
+
+                <ion-card-content>
+                  <p class="listing-description">{{ listing.description | slice:0:100 }}...</p>
+                  
+                  <div class="listing-details">
+                    <div class="detail-item">
+                      <ion-icon name="calendar"></ion-icon>
+                      <span>{{ listing.age }} months</span>
+                    </div>
+                    <div class="detail-item">
+                      <ion-icon name="speedometer"></ion-icon>
+                      <span>{{ listing.weight }} kg</span>
+                    </div>
+                    <div class="detail-item">
+                      <ion-icon name="location"></ion-icon>
+                      <span>{{ listing.location }}</span>
+                    </div>
+                  </div>
+
+                  <div class="listing-footer">
+                    <div class="seller-info">
+                      <strong>{{ listing.sellerName }}</strong>
+                      <small>{{ getDaysAgo(listing.createdAt) }}</small>
+                    </div>
+                    <div class="engagement">
+                      <small>👁️ {{ listing.views }} • 💬 {{ listing.inquiries }}</small>
+                    </div>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+
+          <!-- Empty State -->
+          <ion-row *ngIf="filteredListings.length === 0">
+            <ion-col size="12">
+              <div class="empty-state">
+                <ion-icon name="search-outline" size="large"></ion-icon>
+                <h3>No listings found</h3>
+                <p *ngIf="searchTerm || selectedCategory !== 'all' || priceRange.lower > 0 || priceRange.upper < 10000">
+                  Try adjusting your search filters
+                </p>
+                <p *ngIf="!searchTerm && selectedCategory === 'all' && priceRange.lower === 0 && priceRange.upper === 10000">
+                  No active listings available. Check back later or create your own listing!
+                </p>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- My Listings Tab -->
+  <div *ngIf="!loading && selectedTab === 'my-listings'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>My Listings ({{ myListings.length }})</ion-card-title>
+        <ion-card-subtitle>Manage your market listings</ion-card-subtitle>
+        <ion-button slot="end" fill="solid" color="primary" (click)="selectedTab = 'create'">
+          <ion-icon slot="start" name="add"></ion-icon>
+          New Listing
+        </ion-button>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-list lines="full">
+          <ion-item-sliding *ngFor="let listing of myListings">
+            <ion-item class="my-listing-item">
+              <ion-avatar slot="start" class="listing-avatar" [class]="getStatusColor(listing.status)">
+                <ion-icon [name]="getCategoryIcon(listing.category)"></ion-icon>
+              </ion-avatar>
+              
+              <ion-label>
+                <h2>{{ listing.title }}</h2>
+                <p>{{ listing.animalType | titlecase }} • {{ listing.breed }} • {{ formatPrice(listing.price) }}</p>
+                <p>{{ listing.location }} • Listed {{ getDaysAgo(listing.createdAt) }}</p>
+                
+                <div class="listing-stats">
+                  <ion-badge [color]="getStatusColor(listing.status)">
+                    {{ listing.status | titlecase }}
+                  </ion-badge>
+                  <span class="stats">👁️ {{ listing.views }} • 💬 {{ listing.inquiries }}</span>
+                </div>
+              </ion-label>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option *ngIf="listing.status === 'active'" color="success" (click)="markAsSold(listing.id!)">
+                <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+                Sold
+              </ion-item-option>
+              <ion-item-option color="primary" (click)="editListing(listing)">
+                <ion-icon slot="icon-only" name="create"></ion-icon>
+                Edit
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="deleteListing(listing.id!)">
+                <ion-icon slot="icon-only" name="trash"></ion-icon>
+                Delete
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+
+          <ion-item *ngIf="myListings.length === 0" class="empty-listings">
+            <ion-label class="text-center">
+              <ion-icon name="list-outline" size="large" color="medium"></ion-icon>
+              <h3>No listings yet</h3>
+              <p>Create your first listing to start selling</p>
+              <ion-button fill="solid" color="primary" (click)="selectedTab = 'create'">
+                Create First Listing
+              </ion-button>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Create Listing Tab -->
+  <div *ngIf="!loading && selectedTab === 'create'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ newListing.id ? 'Edit Listing' : 'Create New Listing' }}</ion-card-title>
+        <ion-card-subtitle>Sell your livestock to buyers across Lesotho</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-list>
+          <!-- Basic Information -->
+          <ion-item>
+            <ion-label position="stacked">Listing Title *</ion-label>
+            <ion-input 
+              [(ngModel)]="newListing.title" 
+              placeholder="e.g., Healthy Dairy Cow for Sale"
+              type="text">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Description *</ion-label>
+            <ion-textarea 
+              [(ngModel)]="newListing.description" 
+              placeholder="Describe the animal, its condition, and any special features..."
+              rows="4">
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Animal Details -->
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Animal Type *</ion-label>
+                  <ion-select [(ngModel)]="newListing.animalType" [value]="newListing.category" (ionChange)="newListing.category = $event.detail.value">
+                    <ion-select-option *ngFor="let type of animalTypes" [value]="type.value">
+                      {{ type.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Breed *</ion-label>
+                  <ion-input 
+                    [(ngModel)]="newListing.breed" 
+                    placeholder="e.g., Holstein, Dorper, etc."
+                    type="text">
+                  </ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Age (months) *</ion-label>
+                  <ion-input 
+                    [(ngModel)]="newListing.age" 
+                    type="number" 
+                    placeholder="0">
+                  </ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Weight (kg) *</ion-label>
+                  <ion-input 
+                    [(ngModel)]="newListing.weight" 
+                    type="number" 
+                    placeholder="0">
+                  </ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <!-- Pricing and Location -->
+          <ion-item>
+            <ion-label position="stacked">Price (M) *</ion-label>
+            <ion-input 
+              [(ngModel)]="newListing.price" 
+              type="number" 
+              placeholder="0">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Location *</ion-label>
+            <ion-input 
+              [(ngModel)]="newListing.location" 
+              placeholder="e.g., Maseru, Leribe, etc."
+              type="text">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Contact Information *</ion-label>
+            <ion-input 
+              [(ngModel)]="newListing.contactInfo" 
+              placeholder="Your phone number for buyers to contact you"
+              type="tel">
+            </ion-input>
+          </ion-item>
+        </ion-list>
+
+        <!-- Form Actions -->
+        <ion-button 
+          expand="block" 
+          color="primary" 
+          (click)="createListing()"
+          class="submit-button">
+          <ion-icon slot="start" name="checkmark"></ion-icon>
+          {{ newListing.id ? 'Update Listing' : 'Create Listing' }}
+        </ion-button>
+
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium" 
+          (click)="resetForm()"
+          *ngIf="!newListing.id">
+          <ion-icon slot="start" name="close"></ion-icon>
+          Clear Form
+        </ion-button>
+
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium" 
+          (click)="selectedTab = 'my-listings'"
+          *ngIf="newListing.id">
+          <ion-icon slot="start" name="arrow-back"></ion-icon>
+          Back to My Listings
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Tips Card -->
+    <ion-card color="light">
+      <ion-card-header>
+        <ion-card-title>Tips for Successful Listings</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ul>
+          <li>Use clear, descriptive titles</li>
+          <li>Include accurate measurements and ages</li>
+          <li>Take good photos of your animals</li>
+          <li>Be responsive to buyer inquiries</li>
+          <li>Set fair market prices</li>
+        </ul>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,420 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/farmer-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Feeding Schedule</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="loadData()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [value]="selectedTab" (ionChange)="selectTab($event.detail.value)">
+      <ion-segment-button value="current">
+        <ion-label>Current Schedule</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="predictions">
+        <ion-label>AI Predictions</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="history">
+        <ion-label>Feeding History</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Statistics Cards -->
+  <ion-grid class="ion-margin-top">
+    <ion-row>
+      <ion-col size="6" size-md="3" *ngFor="let stat of [
+        { label: 'Total Animals', value: feedingStats.totalAnimals, icon: 'paw', color: 'primary' },
+        { label: 'Fed Today', value: feedingStats.fedToday, icon: 'checkmark-circle', color: 'success' },
+        { label: 'Pending', value: feedingStats.pendingFeedings, icon: 'time', color: 'warning' },
+        { label: 'Monthly Cost', value: 'M ' + feedingStats.monthlyFeedCost, icon: 'cash', color: 'tertiary' }
+      ]">
+        <ion-card [color]="stat.color">
+          <ion-card-content class="ion-text-center">
+            <ion-icon [name]="stat.icon" size="large"></ion-icon>
+            <h2>{{stat.value}}</h2>
+            <p>{{stat.label}}</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Current Schedule Tab -->
+  <div *ngIf="selectedTab === 'current'">
+    <!-- Create New Schedule Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Create Feeding Schedule</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <form [formGroup]="scheduleForm">
+          <ion-item>
+            <ion-label position="stacked">Select Animal</ion-label>
+            <ion-select formControlName="animalId" placeholder="Choose animal">
+              <ion-select-option *ngFor="let animal of livestock" [value]="animal.id">
+                {{animal.name}} ({{animal.type}} - {{animal.weight}}kg)
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Morning Feeding -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Morning Feeding</ion-label>
+            </ion-item-divider>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Time</ion-label>
+                    <ion-input formControlName="morningTime" type="time"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Amount (kg)</ion-label>
+                    <ion-input formControlName="morningAmount" type="number" step="0.1"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Feed Type</ion-label>
+                    <ion-select formControlName="morningFeedType">
+                      <ion-select-option value="">Select Type</ion-select-option>
+                      <ion-select-option *ngFor="let feed of feedTypes.cattle" [value]="feed">
+                        {{feed}}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <!-- Afternoon Feeding -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Afternoon Feeding</ion-label>
+            </ion-item-divider>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Time</ion-label>
+                    <ion-input formControlName="afternoonTime" type="time"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Amount (kg)</ion-label>
+                    <ion-input formControlName="afternoonAmount" type="number" step="0.1"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Feed Type</ion-label>
+                    <ion-select formControlName="afternoonFeedType">
+                      <ion-select-option value="">Select Type</ion-select-option>
+                      <ion-select-option *ngFor="let feed of feedTypes.cattle" [value]="feed">
+                        {{feed}}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <!-- Evening Feeding -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Evening Feeding</ion-label>
+            </ion-item-divider>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Time</ion-label>
+                    <ion-input formControlName="eveningTime" type="time"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Amount (kg)</ion-label>
+                    <ion-input formControlName="eveningAmount" type="number" step="0.1"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-item>
+                    <ion-label position="stacked">Feed Type</ion-label>
+                    <ion-select formControlName="eveningFeedType">
+                      <ion-select-option value="">Select Type</ion-select-option>
+                      <ion-select-option *ngFor="let feed of feedTypes.cattle" [value]="feed">
+                        {{feed}}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <ion-button 
+            expand="block" 
+            color="primary" 
+            (click)="createFeedingSchedule()"
+            [disabled]="scheduleForm.invalid">
+            Create Schedule
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Active Schedules -->
+    <ion-card *ngIf="feedingSchedules.length > 0">
+      <ion-card-header>
+        <ion-card-title>Active Feeding Schedules</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item-sliding *ngFor="let schedule of feedingSchedules">
+            <ion-item>
+              <ion-label>
+                <h2>{{schedule.animalName}} ({{schedule.animalType}})</h2>
+                <p>Total Daily Feed: {{schedule.totalDailyFeed}} kg</p>
+                <p>Nutrition Score: 
+                  <ion-badge [color]="getNutritionalColor(getNutritionalScore(schedule))">
+                    {{getNutritionalScore(schedule)}}%
+                  </ion-badge>
+                </p>
+                <p>Last Updated: {{schedule.lastUpdated | date:'medium'}}</p>
+                
+                <!-- Schedule Details -->
+                <ion-grid class="schedule-details">
+                  <ion-row>
+                    <ion-col size="4" *ngFor="let period of schedulePeriods">
+                      <div class="feeding-time">
+                        <strong>{{ period | titlecase }}</strong><br>
+                        {{schedule.schedule[period].time}}<br>
+                        {{schedule.schedule[period].amount}}kg<br>
+                        <small>{{schedule.schedule[period].feedType}}</small>
+                      </div>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-label>
+              <ion-badge slot="end" [color]="schedule.status === 'active' ? 'success' : 'warning'">
+                {{schedule.status}}
+              </ion-badge>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="success" (click)="markAsFed(schedule.id!)">
+                <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+                Fed
+              </ion-item-option>
+              <ion-item-option color="warning" (click)="toggleScheduleStatus(schedule.id!, schedule.status)">
+                <ion-icon slot="icon-only" [name]="schedule.status === 'active' ? 'pause' : 'play'"></ion-icon>
+                {{schedule.status === 'active' ? 'Pause' : 'Activate'}}
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="deleteSchedule(schedule.id!)">
+                <ion-icon slot="icon-only" name="trash"></ion-icon>
+                Delete
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Empty State -->
+    <ion-card *ngIf="feedingSchedules.length === 0">
+      <ion-card-content class="ion-text-center">
+        <ion-icon name="nutrition" size="large" color="medium"></ion-icon>
+        <h3>No Feeding Schedules</h3>
+        <p>Create your first feeding schedule to get started</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- AI Predictions Tab -->
+  <div *ngIf="selectedTab === 'predictions'">
+    <!-- Generate Prediction Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>AI Feeding Predictions</ion-card-title>
+        <ion-card-subtitle>Get AI-powered feeding recommendations</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button expand="block" color="primary" (click)="openPredictionModal()">
+          <ion-icon slot="start" name="rocket"></ion-icon>
+          Generate New Prediction
+        </ion-button>
+
+        <ion-grid class="ion-margin-top">
+          <ion-row>
+            <ion-col size="12" size-md="6" *ngFor="let animal of livestock">
+              <ion-card>
+                <ion-card-content class="ion-text-center">
+                  <h3>{{animal.name}}</h3>
+                  <p>{{animal.type}} • {{animal.weight}}kg</p>
+                  <ion-button 
+                    size="small" 
+                    fill="outline"
+                    (click)="openPredictionModal(animal)">
+                    Predict Feeding
+                  </ion-button>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Previous Predictions -->
+    <ion-card *ngIf="aiPredictions.length > 0">
+      <ion-card-header>
+        <ion-card-title>Previous Predictions</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let prediction of aiPredictions">
+            <ion-label>
+              <h2>{{getAnimalName(prediction.animalId)}} ({{prediction.animalType}})</h2>
+              <p>Predicted Weight: {{prediction.predictedWeight}} kg</p>
+              <p>Recommended Feed: {{prediction.recommendedFeed}} kg/day</p>
+              <p>Feed Type: {{prediction.feedType}}</p>
+              <p>Confidence: 
+                <ion-badge [color]="prediction.confidence > 0.9 ? 'success' : prediction.confidence > 0.8 ? 'warning' : 'danger'">
+                  {{(prediction.confidence * 100).toFixed(0)}}%
+                </ion-badge>
+              </p>
+              <p>Prediction Date: {{prediction.predictionDate | date:'medium'}}</p>
+              
+              <!-- Nutritional Requirements -->
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="3" *ngFor="let nutrient of nutrients">
+                    <div class="nutrient-info">
+                      <strong>{{ nutrient | titlecase }}</strong><br>
+                      {{prediction.nutritionalRequirements[nutrient]}}g
+                    </div>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+
+              <!-- Prediction Factors -->
+              <div class="prediction-factors">
+                <strong>Factors Considered:</strong>
+                <ul>
+                  <li *ngFor="let factor of prediction.factors">{{factor}}</li>
+                </ul>
+              </div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Feeding History Tab -->
+  <div *ngIf="selectedTab === 'history'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Recent Feedings</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let feeding of recentFeedings">
+            <ion-icon 
+              [name]="feeding.status === 'active' ? 'checkmark-circle' : 'time'" 
+              slot="start"
+              [color]="feeding.status === 'active' ? 'success' : 'warning'">
+            </ion-icon>
+            <ion-label>
+              <h3>{{feeding.animalName}} ({{feeding.type}})</h3>
+              <p>Last Fed: {{feeding.lastFed | date:'medium'}}</p>
+              <p>Daily Feed: {{feeding.totalFeed}} kg</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="feeding.status === 'active' ? 'success' : 'warning'">
+              {{feeding.status}}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="recentFeedings.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="time" size="large" color="medium"></ion-icon>
+          <h3>No Feeding History</h3>
+          <p>Your feeding history will appear here</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
+
+<!-- AI Prediction Modal -->
+<ion-modal [isOpen]="showPredictionModal" (ionModalDidDismiss)="closePredictionModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>AI Feeding Prediction</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closePredictionModal()">
+            <ion-icon name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <form [formGroup]="predictionForm" class="ion-padding">
+        <ion-item>
+          <ion-label position="stacked">Select Animal</ion-label>
+          <ion-select formControlName="animalId" placeholder="Choose animal">
+            <ion-select-option *ngFor="let animal of livestock" [value]="animal.id">
+              {{animal.name}} ({{animal.type}} - {{animal.weight}}kg)
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Target Weight (kg)</ion-label>
+          <ion-input formControlName="targetWeight" type="number" placeholder="Enter target weight"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Prediction Timeframe (days)</ion-label>
+          <ion-input formControlName="timeframe" type="number" placeholder="30"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-checkbox formControlName="includeWeather" slot="start"></ion-checkbox>
+          <ion-label>Include Weather Patterns</ion-label>
+        </ion-item>
+
+        <ion-item>
+          <ion-checkbox formControlName="includeHealth" slot="start"></ion-checkbox>
+          <ion-label>Include Health Factors</ion-label>
+        </ion-item>
+
+        <ion-button 
+          expand="block" 
+          color="primary" 
+          (click)="generateAIPrediction()"
+          [disabled]="predictionForm.invalid"
+          class="ion-margin-top">
+          <ion-icon slot="start" name="rocket"></ion-icon>
+          Generate AI Prediction
+        </ion-button>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

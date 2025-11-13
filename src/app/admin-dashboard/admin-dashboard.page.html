@@ -1,0 +1,343 @@
+<ion-app>
+  <ion-split-pane contentId="main-content">
+    <!-- Admin Sidebar Menu -->
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Admin Dashboard</ion-title>
+          <ion-note>Livestock Manager</ion-note>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content>
+        <ion-list lines="none">
+          <ion-menu-toggle auto-hide="false">
+            <ion-item 
+              [class.active]="selectedMenu === 'dashboard'" 
+              (click)="selectMenu('dashboard')" 
+              button>
+              <ion-icon slot="start" name="stats-chart"></ion-icon>
+              <ion-label>Dashboard</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'farmers'" 
+              (click)="selectMenu('farmers')" 
+              button>
+              <ion-icon slot="start" name="people"></ion-icon>
+              <ion-label>Farmers Management</ion-label>
+            </ion-item>
+
+            <!-- New Veterinarians Menu Item -->
+            <ion-item 
+              [class.active]="selectedMenu === 'veterinarians'" 
+              (click)="selectMenu('veterinarians')" 
+              button>
+              <ion-icon slot="start" name="medical"></ion-icon>
+              <ion-label>Veterinarians</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'livestock'" 
+              (click)="selectMenu('livestock')" 
+              button>
+              <ion-icon slot="start" name="paw"></ion-icon>
+              <ion-label>All Livestock</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'health'" 
+              (click)="selectMenu('health')" 
+              button>
+              <ion-icon slot="start" name="fitness"></ion-icon>
+              <ion-label>Health Analytics</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'breeding'" 
+              (click)="selectMenu('breeding')" 
+              button>
+              <ion-icon slot="start" name="heart"></ion-icon>
+              <ion-label>Breeding Programs</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'market'" 
+              (click)="selectMenu('market')" 
+              button>
+              <ion-icon slot="start" name="cart"></ion-icon>
+              <ion-label>Market Insights</ion-label>
+            </ion-item>
+            
+            <!-- Updated Reports Menu Item -->
+            <ion-item 
+              [class.active]="selectedMenu === 'reports'" 
+              (click)="navigateToReports()" 
+              button>
+              <ion-icon slot="start" name="document-text"></ion-icon>
+              <ion-label>Generate Reports</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'system'" 
+              (click)="selectMenu('system')" 
+              button>
+              <ion-icon slot="start" name="settings"></ion-icon>
+              <ion-label>System Settings</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+        
+        <ion-list lines="none" class="sidebar-footer">
+          <ion-item>
+            <ion-label>
+              <p>Admin Panel v1.0.0</p>
+              <p>Livestock Manager</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ion-menu>
+
+    <!-- Main Content -->
+    <ion-content id="main-content">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+          </ion-buttons>
+          <ion-title>Admin Dashboard</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="refreshData()" fill="clear">
+              <ion-icon slot="icon-only" name="refresh"></ion-icon>
+            </ion-button>
+            <ion-button (click)="presentAdminMenu($event)">
+              <ion-avatar slot="icon-only" class="admin-avatar">
+                {{ getAdminInitials() }}
+              </ion-avatar>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <!-- System Overview Cards -->
+      <ion-grid class="overview-grid">
+        <ion-row>
+          <ion-col size="6" size-md="3" *ngFor="let stat of systemStats">
+            <ion-card class="overview-card" [class]="stat.type">
+              <ion-card-content>
+                <div class="overview-content">
+                  <div class="overview-icon">
+                    <ion-icon [name]="stat.icon"></ion-icon>
+                  </div>
+                  <div class="overview-info">
+                    <h3>{{ stat.value }}</h3>
+                    <p>{{ stat.label }}</p>
+                    <small [class]="stat.trendClass" *ngIf="stat.trend">
+                      <ion-icon [name]="stat.trendIcon"></ion-icon>
+                      {{ stat.trend }}
+                    </small>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Charts Section -->
+      <ion-grid class="charts-grid">
+        <ion-row>
+          <ion-col size="12" size-lg="8">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>Livestock Distribution Overview</ion-card-title>
+                <ion-buttons slot="end">
+                  <ion-button fill="clear" size="small" (click)="refreshCharts()">
+                    <ion-icon slot="icon-only" name="refresh"></ion-icon>
+                  </ion-button>
+                </ion-buttons>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #livestockOverviewChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-lg="4">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>System Health Status</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #systemHealthChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>Farmer Registration Trend</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #farmerTrendChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-lg="6">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>Regional Distribution</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #regionalChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Recent Farmers & Veterinarians -->
+      <ion-grid class="data-grid">
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card class="data-card">
+              <ion-card-header>
+                <ion-card-title>Recent Farmers</ion-card-title>
+                <ion-button fill="clear" slot="end" (click)="selectMenu('farmers')">
+                  View All
+                </ion-button>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list lines="none">
+                  <ion-item *ngFor="let farmer of recentFarmers" class="data-item">
+                    <ion-avatar slot="start" class="farmer-avatar">
+                      {{ getInitials(farmer.name) }}
+                    </ion-avatar>
+                    <ion-label>
+                      <h3>{{ farmer.name }}</h3>
+                      <p>{{ farmer.location }}</p>
+                      <p class="livestock-count">{{ farmer.livestockCount }} animals</p>
+                    </ion-label>
+                    <div slot="end" class="join-date">
+                      {{ farmer.joinDate }}
+                    </div>
+                  </ion-item>
+                  <ion-item *ngIf="recentFarmers.length === 0" class="data-item">
+                    <ion-label class="text-center">
+                      <p>No farmers registered yet</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-lg="6">
+            <ion-card class="data-card">
+              <ion-card-header>
+                <ion-card-title>Recent Veterinarians</ion-card-title>
+                <ion-button fill="clear" slot="end" (click)="selectMenu('veterinarians')">
+                  View All
+                </ion-button>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list lines="none">
+                  <ion-item *ngFor="let vet of recentVets" class="data-item">
+                    <ion-avatar slot="start" class="vet-avatar">
+                      {{ getInitials(vet.name) }}
+                    </ion-avatar>
+                    <ion-label>
+                      <h3>{{ vet.name }}</h3>
+                      <p>{{ vet.specialization }}</p>
+                      <p class="region">{{ vet.region }} • {{ vet.experience }}yrs exp</p>
+                    </ion-label>
+                    <div slot="end" class="status-badge" [class]="vet.status">
+                      {{ vet.status }}
+                    </div>
+                  </ion-item>
+                  <ion-item *ngIf="recentVets.length === 0" class="data-item">
+                    <ion-label class="text-center">
+                      <p>No veterinarians registered yet</p>
+                      <ion-button fill="clear" size="small" (click)="createVeterinarian()">
+                        Add First Veterinarian
+                      </ion-button>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- System Activities -->
+      <ion-grid class="data-grid">
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card class="data-card">
+              <ion-card-header>
+                <ion-card-title>System Activities</ion-card-title>
+                <ion-button fill="clear" slot="end">
+                  View All
+                </ion-button>
+              </ion-card-header>
+              <ion-card-content>
+                <ion-list lines="none">
+                  <ion-item *ngFor="let activity of systemActivities" class="activity-item">
+                    <div slot="start" class="activity-icon" [class]="activity.type">
+                      <ion-icon [name]="activity.icon"></ion-icon>
+                    </div>
+                    <ion-label>
+                      <h3>{{ activity.title }}</h3>
+                      <p>{{ activity.description }}</p>
+                    </ion-label>
+                    <div slot="end" class="activity-time">
+                      {{ activity.time }}
+                    </div>
+                  </ion-item>
+                  <ion-item *ngIf="systemActivities.length === 0" class="activity-item">
+                    <ion-label class="text-center">
+                      <p>No recent activities</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Quick Actions -->
+      <ion-card class="quick-actions-card">
+        <ion-card-header>
+          <ion-card-title>Quick Actions</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid class="actions-grid">
+            <ion-row>
+              <ion-col size="6" size-md="3" *ngFor="let action of quickActions">
+                <ion-button [color]="action.color" expand="block" class="action-button" (click)="performAction(action.action)">
+                  <ion-icon slot="start" [name]="action.icon"></ion-icon>
+                  {{ action.label }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </ion-content>
+  </ion-split-pane>
+</ion-app>

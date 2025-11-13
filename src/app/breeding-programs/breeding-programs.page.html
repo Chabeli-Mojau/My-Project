@@ -1,0 +1,420 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Breeding Programs</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshPredictions()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [(ngModel)]="selectedSegment" (ionChange)="segmentChanged($event)">
+      <ion-segment-button value="programs">
+        <ion-label>Programs</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="predictions">
+        <ion-label>AI Predictions</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="analytics">
+        <ion-label>Analytics</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Programs Segment -->
+  <div *ngIf="selectedSegment === 'programs'">
+    <!-- Quick Stats -->
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-sm="6" size-md="3">
+          <ion-card color="primary">
+            <ion-card-content>
+              <div class="stat-item">
+                <ion-icon name="leaf" size="large"></ion-icon>
+                <div class="stat-text">
+                  <h2>{{ breedingPrograms.length }}</h2>
+                  <p>Total Programs</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-sm="6" size-md="3">
+          <ion-card color="success">
+            <ion-card-content>
+              <div class="stat-item">
+                <ion-icon name="trending-up" size="large"></ion-icon>
+                <div class="stat-text">
+                  <h2>{{ activeProgramsCount }}</h2>
+                  <p>Active Programs</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-sm="6" size-md="3">
+          <ion-card color="warning">
+            <ion-card-content>
+              <div class="stat-item">
+                <ion-icon name="analytics" size="large"></ion-icon>
+                <div class="stat-text">
+                  <h2>{{ averageSuccessRate }}%</h2>
+                  <p>Avg Success Rate</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-sm="6" size-md="3">
+          <ion-card color="tertiary">
+            <ion-card-content>
+              <div class="stat-item">
+                <ion-icon name="people" size="large"></ion-icon>
+                <div class="stat-text">
+                  <h2>{{ totalParticipants }}</h2>
+                  <p>Total Participants</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Filters and Search -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Program Management</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="4">
+              <ion-searchbar
+                placeholder="Search programs..."
+                [(ngModel)]="searchTerm"
+                (ionInput)="onSearchChange($event)"
+                debounce="300">
+              </ion-searchbar>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <ion-select
+                label="Status Filter"
+                [(ngModel)]="statusFilter"
+                (ionChange)="onStatusFilterChange($event)">
+                <ion-select-option value="all">All Status</ion-select-option>
+                <ion-select-option value="active">Active</ion-select-option>
+                <ion-select-option value="planned">Planned</ion-select-option>
+                <ion-select-option value="completed">Completed</ion-select-option>
+                <ion-select-option value="cancelled">Cancelled</ion-select-option>
+              </ion-select>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <ion-select
+                label="Species Filter"
+                [(ngModel)]="speciesFilter"
+                (ionChange)="onSpeciesFilterChange($event)">
+                <ion-select-option value="all">All Species</ion-select-option>
+                <ion-select-option value="cattle">Cattle</ion-select-option>
+                <ion-select-option value="sheep">Sheep</ion-select-option>
+                <ion-select-option value="goats">Goats</ion-select-option>
+                <ion-select-option value="poultry">Poultry</ion-select-option>
+                <ion-select-option value="pigs">Pigs</ion-select-option>
+              </ion-select>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- New Program Form -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Create New Breeding Program</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">Program Name *</ion-label>
+                <ion-input
+                  [(ngModel)]="newProgram.name"
+                  placeholder="Enter program name">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">Target Species *</ion-label>
+                <ion-select [(ngModel)]="newProgram.targetSpecies">
+                  <ion-select-option value="cattle">Cattle</ion-select-option>
+                  <ion-select-option value="sheep">Sheep</ion-select-option>
+                  <ion-select-option value="goats">Goats</ion-select-option>
+                  <ion-select-option value="poultry">Poultry</ion-select-option>
+                  <ion-select-option value="pigs">Pigs</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12">
+              <ion-item>
+                <ion-label position="stacked">Description *</ion-label>
+                <ion-textarea
+                  [(ngModel)]="newProgram.description"
+                  placeholder="Enter program description"
+                  rows="3">
+                </ion-textarea>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">Start Date *</ion-label>
+                <ion-input
+                  type="date"
+                  [(ngModel)]="newProgram.startDate">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">End Date *</ion-label>
+                <ion-input
+                  type="date"
+                  [(ngModel)]="newProgram.endDate">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Coordinator *</ion-label>
+                <ion-input
+                  [(ngModel)]="newProgram.coordinator"
+                  placeholder="Program coordinator">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Participants</ion-label>
+                <ion-input
+                  type="number"
+                  [(ngModel)]="newProgram.participants"
+                  placeholder="Number of participants">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Budget (M)</ion-label>
+                <ion-input
+                  type="number"
+                  [(ngModel)]="newProgram.budget"
+                  placeholder="Program budget">
+                </ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <!-- Objectives -->
+          <ion-row>
+            <ion-col size="12">
+              <ion-item>
+                <ion-label>Program Objectives</ion-label>
+                <ion-button fill="clear" slot="end" (click)="addObjective()">
+                  <ion-icon name="add" slot="icon-only"></ion-icon>
+                </ion-button>
+              </ion-item>
+              <div *ngFor="let objective of newProgram.objectives; let i = index; trackBy: trackByObjective" class="objective-item">
+                <ion-item>
+                  <ion-input
+                    [(ngModel)]="newProgram.objectives![i]"
+                    placeholder="Enter objective">
+                  </ion-input>
+                  <ion-button fill="clear" slot="end" (click)="removeObjective(i)" *ngIf="newProgram.objectives!.length > 1">
+                    <ion-icon name="remove" slot="icon-only" color="danger"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12">
+              <ion-button expand="block" (click)="addNewProgram()" color="primary">
+                <ion-icon name="add" slot="start"></ion-icon>
+                Create Breeding Program
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Programs List -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Breeding Programs ({{ filteredPrograms.length }})</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="programs-list">
+          <ion-item-sliding *ngFor="let program of filteredPrograms; trackBy: trackByProgram">
+            <ion-item>
+              <ion-avatar slot="start">
+                <ion-icon 
+                  [name]="getSpeciesIcon(program.targetSpecies)" 
+                  [color]="getStatusColor(program.status)">
+                </ion-icon>
+              </ion-avatar>
+              <ion-label>
+                <h2>{{ program.name }}</h2>
+                <p>{{ program.description }}</p>
+                <ion-text color="medium">
+                  <small>
+                    {{ program.targetSpecies | titlecase }} • 
+                    {{ program.coordinator }} • 
+                    {{ program.participants }} participants
+                  </small>
+                </ion-text>
+              </ion-label>
+              <ion-badge [color]="getStatusColor(program.status)" slot="end">
+                {{ program.status | titlecase }}
+              </ion-badge>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="primary" (click)="viewProgramDetails(program)">
+                <ion-icon name="eye" slot="icon-only"></ion-icon>
+              </ion-item-option>
+              <ion-item-option color="secondary" (click)="editProgram(program)">
+                <ion-icon name="create" slot="icon-only"></ion-icon>
+              </ion-item-option>
+              <ion-item-option color="danger" (click)="deleteProgram(program)">
+                <ion-icon name="trash" slot="icon-only"></ion-icon>
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+
+          <ion-item *ngIf="filteredPrograms.length === 0">
+            <ion-label class="ion-text-center">
+              <h3>No breeding programs found</h3>
+              <p>Create your first breeding program to get started</p>
+            </ion-label>
+          </ion-item>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- AI Predictions Segment -->
+  <div *ngIf="selectedSegment === 'predictions'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>AI Breeding Program Predictions</ion-card-title>
+        <ion-card-subtitle>Machine learning predictions for program success</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="predictions-grid">
+          <ion-card 
+            *ngFor="let prediction of predictions; trackBy: trackByPrediction" 
+            [color]="getRiskColor(prediction.riskLevel)"
+            class="prediction-card">
+            <ion-card-header>
+              <ion-card-title>{{ prediction.programName }}</ion-card-title>
+              <ion-card-subtitle>
+                Risk Level: {{ prediction.riskLevel | titlecase }}
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="prediction-stats">
+                <div class="stat">
+                  <strong>{{ prediction.predictedSuccessRate }}%</strong>
+                  <small>Predicted Success</small>
+                </div>
+                <div class="stat">
+                  <strong>{{ prediction.confidence }}%</strong>
+                  <small>AI Confidence</small>
+                </div>
+              </div>
+              
+              <ion-button 
+                expand="block" 
+                fill="outline" 
+                (click)="viewPredictionDetails(prediction)">
+                View Details
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Prediction Factors -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Key Success Factors</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <canvas id="successRateChart" style="height: 300px;"></canvas>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Analytics Segment -->
+  <div *ngIf="selectedSegment === 'analytics'">
+    <!-- Genetic Trends Chart -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Genetic Traits Progress</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <canvas id="geneticTrendsChart" style="height: 300px;"></canvas>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Genetic Traits Progress -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Genetic Traits Overview</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let trait of geneticTraits; trackBy: trackByTrait">
+            <ion-label>
+              <h3>{{ trait.name }}</h3>
+              <p>Current: {{ trait.value }}% | Target: {{ trait.target }}%</p>
+              <ion-progress-bar 
+                [value]="trait.value / 100" 
+                [color]="getProgressColor(trait.value, trait.target)">
+              </ion-progress-bar>
+            </ion-label>
+            <ion-badge 
+              slot="end" 
+              [color]="trait.trend === 'improving' ? 'success' : trait.trend === 'declining' ? 'danger' : 'warning'">
+              <ion-icon 
+                [name]="trait.trend === 'improving' ? 'trending-up' : trait.trend === 'declining' ? 'trending-down' : 'remove'"
+                slot="start">
+              </ion-icon>
+              {{ trait.trend | titlecase }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

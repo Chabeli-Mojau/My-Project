@@ -1,0 +1,301 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Appointments</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading appointments...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!isLoading" class="appointments-container">
+    
+    <!-- Statistics Cards -->
+    <div class="stats-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6" size-md="3" *ngFor="let stat of getStatsArray()">
+            <ion-card 
+              class="stat-card" 
+              [class]="'stat-' + stat.key"
+              (click)="onStatCardClick(stat.key)"
+            >
+              <ion-card-content>
+                <div class="stat-content">
+                  <div class="stat-value">{{ stat.value }}</div>
+                  <div class="stat-label">{{ stat.label }}</div>
+                </div>
+                <div class="stat-icon">
+                  <ion-icon [name]="getStatIcon(stat.key)"></ion-icon>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- Filter Section -->
+    <ion-card class="filters-card">
+      <ion-card-header>
+        <ion-card-title>Filters</ion-card-title>
+        <ion-card-subtitle>Filter appointments by status, date, or urgency</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Status</ion-label>
+                <ion-select 
+                  [(ngModel)]="statusFilter" 
+                  (ionChange)="onFilterChange()"
+                  interface="popover"
+                >
+                  <ion-select-option 
+                    *ngFor="let option of statusOptions" 
+                    [value]="option.value"
+                  >
+                    {{ option.label }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Urgency</ion-label>
+                <ion-select 
+                  [(ngModel)]="urgencyFilter" 
+                  (ionChange)="onFilterChange()"
+                  interface="popover"
+                >
+                  <ion-select-option 
+                    *ngFor="let option of urgencyOptions" 
+                    [value]="option.value"
+                  >
+                    {{ option.label }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+
+            <ion-col size="12" size-md="4">
+              <ion-item>
+                <ion-label position="stacked">Date</ion-label>
+                <ion-input 
+                  type="date" 
+                  [(ngModel)]="dateFilter"
+                  (ionChange)="onFilterChange()"
+                ></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+
+          <ion-row>
+            <ion-col size="12">
+              <div class="filter-actions">
+                <ion-button 
+                  fill="outline" 
+                  size="small" 
+                  (click)="clearFilters()"
+                  class="clear-filters-btn"
+                >
+                  <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+                  Clear Filters
+                </ion-button>
+                
+                <div class="results-count">
+                  Showing {{ filteredAppointments.length }} of {{ appointments.length }} appointments
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Appointments List -->
+    <div class="appointments-list">
+      <!-- Empty State -->
+      <div *ngIf="filteredAppointments.length === 0" class="empty-state">
+        <ion-card>
+          <ion-card-content class="empty-content">
+            <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
+            <h3>No Appointments Found</h3>
+            <p *ngIf="statusFilter !== 'all' || dateFilter || urgencyFilter !== 'all'">
+              Try adjusting your filters to see more results
+            </p>
+            <p *ngIf="statusFilter === 'all' && !dateFilter && urgencyFilter === 'all'">
+              You don't have any appointments scheduled yet
+            </p>
+            <ion-button 
+              *ngIf="statusFilter !== 'all' || dateFilter || urgencyFilter !== 'all'"
+              fill="outline" 
+              (click)="clearFilters()"
+            >
+              Clear Filters
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Appointments -->
+      <ion-list *ngIf="filteredAppointments.length > 0">
+        <ion-item 
+          *ngFor="let appointment of filteredAppointments" 
+          class="appointment-item"
+          [class.today]="isAppointmentToday(appointment.appointmentDate)"
+          [class.upcoming]="isAppointmentUpcoming(appointment.appointmentDate)"
+          [class.emergency]="appointment.urgency === 'emergency'"
+        >
+          <ion-label class="appointment-content">
+            
+            <!-- Header Section -->
+            <div class="appointment-header">
+              <div class="farmer-info">
+                <h2 class="farmer-name">{{ appointment.farmerName }}</h2>
+                <div class="contact-info">
+                  <span class="contact-item">
+                    <ion-icon name="call-outline"></ion-icon>
+                    {{ appointment.farmerPhone }}
+                  </span>
+                  <span class="contact-item">
+                    <ion-icon name="mail-outline"></ion-icon>
+                    {{ appointment.farmerEmail }}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="status-badges">
+                <ion-badge 
+                  [color]="getAppointmentStatusColor(appointment.status)"
+                  class="status-badge"
+                >
+                  {{ appointment.status }}
+                </ion-badge>
+                <ion-badge 
+                  [color]="getAppointmentUrgencyColor(appointment.urgency)"
+                  class="urgency-badge"
+                >
+                  {{ appointment.urgency }}
+                </ion-badge>
+              </div>
+            </div>
+
+            <!-- Appointment Details -->
+            <div class="appointment-details">
+              <div class="detail-row">
+                <div class="detail-item">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <strong>Date:</strong> {{ formatAppointmentDate(appointment.appointmentDate) }}
+                </div>
+                <div class="detail-item">
+                  <ion-icon name="time-outline"></ion-icon>
+                  <strong>Time:</strong> {{ appointment.appointmentTime }}
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-item">
+                  <ion-icon name="paw-outline"></ion-icon>
+                  <strong>Type:</strong> {{ appointment.type }}
+                </div>
+                <div class="detail-item">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <strong>Livestock:</strong> {{ appointment.livestockType }}
+                </div>
+                <div class="detail-item">
+                  <ion-icon name="analytics-outline"></ion-icon>
+                  <strong>Animals:</strong> {{ appointment.animalCount }}
+                </div>
+              </div>
+
+              <!-- Symptoms -->
+              <div class="symptoms-section" *ngIf="appointment.symptoms">
+                <div class="symptoms-header">
+                  <ion-icon name="warning-outline"></ion-icon>
+                  <strong>Symptoms:</strong>
+                </div>
+                <p class="symptoms-text">{{ appointment.symptoms }}</p>
+              </div>
+
+              <!-- Vet Notes -->
+              <div class="vet-notes" *ngIf="appointment.vetNotes">
+                <div class="vet-notes-header">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                  <strong>Vet Notes:</strong>
+                </div>
+                <p class="vet-notes-text">{{ appointment.vetNotes }}</p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons" *ngIf="appointment.status !== 'completed' && appointment.status !== 'cancelled' && appointment.status !== 'rejected'">
+              <ion-button 
+                *ngIf="appointment.status === 'pending'"
+                fill="solid" 
+                color="success" 
+                size="small"
+                (click)="confirmAppointment(appointment)"
+                class="action-btn"
+              >
+                <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+                Confirm
+              </ion-button>
+
+              <ion-button 
+                *ngIf="appointment.status === 'pending'"
+                fill="outline" 
+                color="danger" 
+                size="small"
+                (click)="rejectAppointment(appointment)"
+                class="action-btn"
+              >
+                <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+                Reject
+              </ion-button>
+
+              <ion-button 
+                *ngIf="appointment.status === 'confirmed'"
+                fill="solid" 
+                color="primary" 
+                size="small"
+                (click)="completeAppointment(appointment)"
+                class="action-btn"
+              >
+                <ion-icon name="checkmark-done-outline" slot="start"></ion-icon>
+                Complete
+              </ion-button>
+
+              <ion-button 
+                *ngIf="appointment.status === 'confirmed'"
+                fill="outline" 
+                color="medium" 
+                size="small"
+                (click)="cancelAppointment(appointment)"
+                class="action-btn"
+              >
+                <ion-icon name="close-outline" slot="start"></ion-icon>
+                Cancel
+              </ion-button>
+            </div>
+
+            <!-- Created Date -->
+            <div class="appointment-footer">
+              <small class="created-date">
+                Created: {{ formatAppointmentDate(appointment.createdAt) }}
+              </small>
+            </div>
+
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </div>
+  </div>
+</ion-content>

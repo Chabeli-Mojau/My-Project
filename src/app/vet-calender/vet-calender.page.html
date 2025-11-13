@@ -1,0 +1,134 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Veterinary Calendar</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Veterinary Calendar</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Calendar Navigation -->
+  <div class="calendar-nav">
+    <ion-button fill="clear" (click)="previousMonth()">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    
+    <ion-title class="month-title">{{ getMonthName() }}</ion-title>
+    
+    <ion-button fill="clear" (click)="nextMonth()">
+      <ion-icon name="chevron-forward-outline"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- Calendar Grid -->
+  <div class="calendar-container">
+    <!-- Weekday Headers -->
+    <div class="calendar-weekdays">
+      <div class="weekday">Sun</div>
+      <div class="weekday">Mon</div>
+      <div class="weekday">Tue</div>
+      <div class="weekday">Wed</div>
+      <div class="weekday">Thu</div>
+      <div class="weekday">Fri</div>
+      <div class="weekday">Sat</div>
+    </div>
+
+    <!-- Calendar Days -->
+    <div class="calendar-days">
+      <div 
+        *ngFor="let day of calendarDays" 
+        class="calendar-day"
+        [class.current-month]="day.isCurrentMonth"
+        [class.other-month]="!day.isCurrentMonth"
+        [class.today]="day.isToday"
+        [class.selected]="selectedDate && day.date.toDateString() === selectedDate.toDateString()"
+        (click)="selectDate(day.date)"
+      >
+        <div class="day-number">{{ day.date.getDate() }}</div>
+        
+        <!-- Appointment Indicators -->
+        <div class="appointment-indicators">
+          <div 
+            *ngFor="let appointment of day.appointments" 
+            class="appointment-indicator"
+            [class]="getAppointmentColor(appointment.status, appointment.urgency)"
+          ></div>
+        </div>
+
+        <!-- Appointment Count for Small Screens -->
+        <div *ngIf="day.appointments.length > 0" class="appointment-count">
+          {{ day.appointments.length }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selected Date Appointments -->
+  <div class="selected-appointments" *ngIf="selectedDate">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          Appointments for {{ selectedDate | date:'fullDate' }}
+        </ion-card-title>
+        <ion-card-subtitle>
+          Total: {{ selectedDateAppointments.length }}
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div *ngIf="selectedDateAppointments.length === 0" class="no-appointments">
+          <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
+          <p>No appointments scheduled for this date</p>
+        </div>
+
+        <ion-list *ngIf="selectedDateAppointments.length > 0">
+          <ion-item 
+            *ngFor="let appointment of selectedDateAppointments" 
+            [class]="'appointment-item ' + getAppointmentColor(appointment.status, appointment.urgency)"
+          >
+            <ion-label class="appointment-content">
+              <h3>{{ appointment.farmerName }}</h3>
+              <p>
+                <ion-icon name="time-outline"></ion-icon>
+                {{ appointment.appointmentTime }}
+              </p>
+              <p>
+                <ion-icon name="paw-outline"></ion-icon>
+                {{ appointment.type }}
+              </p>
+              <p>
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                {{ appointment.urgency }} priority
+              </p>
+              <p *ngIf="appointment.symptoms" class="symptoms">
+                Symptoms: {{ appointment.symptoms }}
+              </p>
+            </ion-label>
+            
+            <ion-badge 
+              [color]="getAppointmentColor(appointment.status, appointment.urgency)"
+              slot="end"
+            >
+              {{ appointment.status }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- No Date Selected Message -->
+  <div class="no-selection" *ngIf="!selectedDate">
+    <ion-card>
+      <ion-card-content class="no-selection-content">
+        <ion-icon name="calendar-number-outline" class="empty-icon"></ion-icon>
+        <h3>Select a date to view appointments</h3>
+        <p>Click on any date in the calendar to see scheduled appointments</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

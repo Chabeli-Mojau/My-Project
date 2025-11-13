@@ -1,0 +1,383 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>User Management</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshUsers()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Statistics Cards -->
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="primary">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="people" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ userStats.total }}</h2>
+                <p>Total Users</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="success">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="checkmark-circle" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ userStats.active }}</h2>
+                <p>Active Users</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="warning">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="business" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ userStats.farmers }}</h2>
+                <p>Farmers</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="danger">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="medical" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ userStats.veterinarians }}</h2>
+                <p>Veterinarians</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- User Creation/Edit Form -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        {{ isEditing ? 'Edit User' : 'Create New User' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Email Address *</ion-label>
+              <ion-input
+                type="email"
+                [(ngModel)]="newUser.email"
+                placeholder="user@example.com"
+                [disabled]="isEditing">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Full Name *</ion-label>
+              <ion-input
+                [(ngModel)]="newUser.displayName"
+                placeholder="John Doe">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-md="4">
+            <ion-item>
+              <ion-label position="stacked">Role *</ion-label>
+              <ion-select [(ngModel)]="newUser.role" (ionChange)="onRoleChange($event)">
+                <ion-select-option value="administrator">Administrator</ion-select-option>
+                <ion-select-option value="veterinarian">Veterinarian</ion-select-option>
+                <ion-select-option value="farmer">Farmer</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="4">
+            <ion-item>
+              <ion-label position="stacked">Status *</ion-label>
+              <ion-select [(ngModel)]="newUser.status">
+                <ion-select-option value="active">Active</ion-select-option>
+                <ion-select-option value="inactive">Inactive</ion-select-option>
+                <ion-select-option value="suspended">Suspended</ion-select-option>
+                <ion-select-option value="pending">Pending</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="4">
+            <ion-item>
+              <ion-label position="stacked">Location</ion-label>
+              <ion-select [(ngModel)]="newUser.location">
+                <ion-select-option value="">Select Location</ion-select-option>
+                <ion-select-option *ngFor="let location of locations" [value]="location">
+                  {{ location }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <!-- Role-specific fields -->
+        <ion-row *ngIf="newUser.role === 'veterinarian'">
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Specialization *</ion-label>
+              <ion-select [(ngModel)]="newUser.specialization">
+                <ion-select-option value="">Select Specialization</ion-select-option>
+                <ion-select-option *ngFor="let spec of specializations" [value]="spec">
+                  {{ spec }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <ion-row *ngIf="newUser.role === 'farmer'">
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Farm Size *</ion-label>
+              <ion-select [(ngModel)]="newUser.farmSize">
+                <ion-select-option value="">Select Farm Size</ion-select-option>
+                <ion-select-option *ngFor="let size of farmSizes" [value]="size">
+                  {{ size }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Phone Number</ion-label>
+              <ion-input
+                type="tel"
+                [(ngModel)]="newUser.phoneNumber"
+                placeholder="+266 1234 5678">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <!-- Permissions Section -->
+        <ion-row *ngIf="isEditing">
+          <ion-col size="12">
+            <ion-item>
+              <ion-label>Permissions</ion-label>
+            </ion-item>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12" size-sm="6" size-md="4" *ngFor="let permission of availablePermissions">
+                  <ion-item>
+                    <ion-checkbox
+                      slot="start"
+                      [checked]="hasPermission(permission)"
+                      (ionChange)="togglePermission(permission)">
+                    </ion-checkbox>
+                    <ion-label>
+                      {{ formatPermission(permission) }}
+                    </ion-label>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-button 
+              expand="block" 
+              color="primary" 
+              (click)="isEditing ? updateUser() : createUser()"
+              [disabled]="isCreatingUser">
+              <ion-icon 
+                [name]="isEditing ? 'save' : 'person-add'" 
+                slot="start">
+              </ion-icon>
+              {{ isEditing ? 'Update User' : (isCreatingUser ? 'Creating...' : 'Create User') }}
+            </ion-button>
+          </ion-col>
+          <ion-col size="12" size-md="6" *ngIf="isEditing">
+            <ion-button 
+              expand="block" 
+              color="medium" 
+              fill="outline" 
+              (click)="cancelEdit()">
+              <ion-icon name="close" slot="start"></ion-icon>
+              Cancel Edit
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Filters -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>User Filters</ion-card-title>
+      <ion-button fill="clear" slot="end" (click)="clearFilters()">
+        <ion-icon name="close-circle" slot="start"></ion-icon>
+        Clear Filters
+      </ion-button>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="4">
+            <ion-searchbar
+              placeholder="Search users..."
+              [(ngModel)]="searchTerm"
+              (ionInput)="onSearchChange($event)"
+              debounce="300">
+            </ion-searchbar>
+          </ion-col>
+          <ion-col size="12" size-md="3">
+            <ion-select
+              label="Role Filter"
+              [(ngModel)]="roleFilter"
+              (ionChange)="onRoleFilterChange($event)">
+              <ion-select-option value="all">All Roles</ion-select-option>
+              <ion-select-option value="administrator">Administrator</ion-select-option>
+              <ion-select-option value="veterinarian">Veterinarian</ion-select-option>
+              <ion-select-option value="farmer">Farmer</ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="3">
+            <ion-select
+              label="Status Filter"
+              [(ngModel)]="statusFilter"
+              (ionChange)="onStatusFilterChange($event)">
+              <ion-select-option value="all">All Status</ion-select-option>
+              <ion-select-option value="active">Active</ion-select-option>
+              <ion-select-option value="inactive">Inactive</ion-select-option>
+              <ion-select-option value="suspended">Suspended</ion-select-option>
+              <ion-select-option value="pending">Pending</ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="2">
+            <ion-select
+              label="Location"
+              [(ngModel)]="locationFilter"
+              (ionChange)="onLocationFilterChange($event)">
+              <ion-select-option value="all">All Locations</ion-select-option>
+              <ion-select-option *ngFor="let location of locations" [value]="location">
+                {{ location }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Users List -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Users ({{ filteredUsers.length }})
+        <ion-badge color="primary" *ngIf="filteredUsers.length !== users.length">
+          Filtered
+        </ion-badge>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item-sliding *ngFor="let user of filteredUsers; trackBy: trackByUser">
+          <ion-item (click)="viewUserDetails(user)">
+            <ion-avatar slot="start">
+              <div class="avatar-initials" [class]="'role-' + user.role">
+                {{ getInitials(user.displayName) }}
+              </div>
+            </ion-avatar>
+            <ion-label>
+              <h2>{{ user.displayName }}</h2>
+              <p>{{ user.email }}</p>
+              <ion-text color="medium">
+                <small>
+                  {{ user.location || 'No location' }} • 
+                  {{ getRoleDisplayName(user.role) }} •
+                  <span *ngIf="user.specialization">{{ user.specialization }} • </span>
+                  <span *ngIf="user.farmSize">{{ user.farmSize }} • </span>
+                  Joined {{ formatDate(user.joinDate) }}
+                </small>
+              </ion-text>
+            </ion-label>
+            <div slot="end" class="user-badges">
+              <ion-badge [color]="getRoleColor(user.role)" class="badge-margin">
+                {{ getRoleDisplayName(user.role) }}
+              </ion-badge>
+              <ion-badge [color]="getStatusColor(user.status)" class="badge-margin">
+                {{ user.status | uppercase }}
+              </ion-badge>
+            </div>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option color="primary" (click)="viewUserDetails(user)">
+              <ion-icon name="eye" slot="icon-only"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="secondary" (click)="startEdit(user)">
+              <ion-icon name="create" slot="icon-only"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="tertiary" (click)="resetUserPassword(user)">
+              <ion-icon name="key" slot="icon-only"></ion-icon>
+            </ion-item-option>
+            <ion-item-option 
+              color="warning" 
+              (click)="user.status === 'active' ? suspendUser(user) : activateUser(user)">
+              <ion-icon 
+                [name]="user.status === 'active' ? 'lock-closed' : 'lock-open'" 
+                slot="icon-only">
+              </ion-icon>
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="deleteUser(user)">
+              <ion-icon name="trash" slot="icon-only"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+
+        <!-- Empty State -->
+        <ion-item *ngIf="filteredUsers.length === 0 && !isLoading">
+          <ion-label class="ion-text-center">
+            <ion-icon name="people" size="large" color="medium"></ion-icon>
+            <h3>No users found</h3>
+            <p *ngIf="users.length === 0">No users available</p>
+            <p *ngIf="users.length > 0">Try adjusting your filters</p>
+          </ion-label>
+        </ion-item>
+
+        <!-- Loading State -->
+        <ion-item *ngIf="isLoading && filteredUsers.length === 0">
+          <ion-label class="ion-text-center">
+            <ion-spinner></ion-spinner>
+            <p>Loading users...</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

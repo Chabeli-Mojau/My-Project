@@ -1,0 +1,263 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Health Analytics & AI Predictions</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshPredictions()" [disabled]="isGeneratingPredictions" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="refresh"></ion-icon>
+        Refresh AI
+      </ion-button>
+      <ion-button (click)="exportHealthReport()" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="download"></ion-icon>
+        Export
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="health-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <!-- Health Statistics -->
+    <div *ngIf="!isLoading" class="stats-grid">
+      <ion-card color="success">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="fitness" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ healthStats.healthyCount }}</div>
+              <div class="stat-label">Healthy Animals</div>
+              <div class="stat-percentage">{{ (healthStats.healthyCount / healthStats.totalAnimals * 100).toFixed(1) }}%</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="warning">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="medical" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ healthStats.underTreatment }}</div>
+              <div class="stat-label">Under Treatment</div>
+              <div class="stat-percentage">{{ (healthStats.underTreatment / healthStats.totalAnimals * 100).toFixed(1) }}%</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="danger">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="alert" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ healthStats.sickCount }}</div>
+              <div class="stat-label">Sick Animals</div>
+              <div class="stat-percentage">{{ (healthStats.sickCount / healthStats.totalAnimals * 100).toFixed(1) }}%</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card [color]="healthStats.outbreakRisk > 50 ? 'danger' : healthStats.outbreakRisk > 25 ? 'warning' : 'success'">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="warning" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ healthStats.outbreakRisk.toFixed(1) }}%</div>
+              <div class="stat-label">Outbreak Risk</div>
+              <div class="stat-trend" [class.high-risk]="healthStats.outbreakRisk > 50">
+                {{ healthStats.outbreakRisk > 50 ? 'High Risk' : healthStats.outbreakRisk > 25 ? 'Medium Risk' : 'Low Risk' }}
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Filters -->
+    <div *ngIf="!isLoading" class="filters-section">
+      <ion-card>
+        <ion-card-content>
+          <ion-grid class="filters-grid">
+            <ion-row>
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Time Range</ion-label>
+                  <ion-select [value]="timeRange" (ionChange)="timeRange = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let range of timeRanges" [value]="range.value">
+                      {{ range.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Animal Type</ion-label>
+                  <ion-select [value]="animalType" (ionChange)="animalType = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let type of animalTypes" [value]="type.value">
+                      {{ type.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Severity</ion-label>
+                  <ion-select [value]="severityFilter" (ionChange)="severityFilter = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let severity of severityLevels" [value]="severity.value">
+                      {{ severity.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Charts Section -->
+    <div *ngIf="!isLoading" class="charts-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #healthTrendsChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #diseaseDistributionChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #outbreakRiskChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #vitalSignsChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- AI Predictions Section -->
+    <div *ngIf="!isLoading" class="predictions-section">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="sparkles" color="warning"></ion-icon>
+            AI Disease Predictions
+          </ion-card-title>
+          <ion-card-subtitle>
+            Last updated: {{ lastPredictionUpdate }}
+            <ion-spinner *ngIf="isGeneratingPredictions" name="crescent" class="small-spinner"></ion-spinner>
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="predictions-grid">
+            <div *ngFor="let prediction of aiPredictions" class="prediction-card" 
+                 [class.high-risk]="prediction.riskLevel === 'high'"
+                 [class.medium-risk]="prediction.riskLevel === 'medium'"
+                 [class.low-risk]="prediction.riskLevel === 'low'">
+              <div class="prediction-header">
+                <h4>{{ prediction.disease }}</h4>
+                <ion-badge [color]="getRiskLevelColor(prediction.riskLevel)">
+                  {{ (prediction.probability * 100).toFixed(1) }}% Probability
+                </ion-badge>
+              </div>
+              
+              <div class="prediction-details">
+                <div class="prediction-metric">
+                  <span class="metric-label">Confidence:</span>
+                  <span class="metric-value">{{ (prediction.confidence * 100).toFixed(1) }}%</span>
+                </div>
+                <div class="prediction-metric">
+                  <span class="metric-label">Outbreak Risk:</span>
+                  <span class="metric-value">{{ (prediction.outbreakProbability * 100).toFixed(1) }}%</span>
+                </div>
+              </div>
+
+              <div class="prediction-actions">
+                <ion-button fill="outline" size="small" (click)="viewPredictionDetails(prediction)">
+                  <ion-icon slot="start" name="analytics"></ion-icon>
+                  Details
+                </ion-button>
+                <ion-button fill="solid" size="small" color="warning" (click)="generateHealthAlert(prediction)">
+                  <ion-icon slot="start" name="warning"></ion-icon>
+                  Alert
+                </ion-button>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Recent Health Cases -->
+    <div *ngIf="!isLoading" class="recent-cases-section">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Recent Health Cases</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="cases-list">
+            <div *ngFor="let record of healthRecords" class="case-item">
+              <div class="case-header">
+                <div class="case-info">
+                  <h4>{{ record.animalName }} ({{ record.animalType }})</h4>
+                  <p class="case-owner">{{ record.ownerName }}</p>
+                </div>
+                <ion-badge [color]="getSeverityColor(record.severity)">
+                  {{ record.severity }}
+                </ion-badge>
+              </div>
+              <div class="case-details">
+                <p><strong>Diagnosis:</strong> {{ record.diagnosis }}</p>
+                <p><strong>Temperature:</strong> {{ record.temperature }}°C</p>
+                <p><strong>Status:</strong> {{ record.status }}</p>
+              </div>
+              <div class="case-footer">
+                <span class="case-date">{{ record.recordedAt | date:'medium' }}</span>
+                <span class="case-vet">By: {{ record.recordedBy }}</span>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

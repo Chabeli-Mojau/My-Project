@@ -1,0 +1,294 @@
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--ion-color-light);
+  
+  .month-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    margin: 0;
+  }
+}
+
+.calendar-container {
+  background: white;
+  border-radius: 12px;
+  margin: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--ion-color-primary);
+  color: white;
+  border-radius: 12px 12px 0 0;
+  
+  .weekday {
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--ion-color-light-shade);
+}
+
+.calendar-day {
+  background: white;
+  min-height: 80px;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  &:hover {
+    background: var(--ion-color-light);
+    transform: translateY(-2px);
+  }
+
+  &.today {
+    border-color: var(--ion-color-primary);
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+  }
+
+  &.selected {
+    border-color: var(--ion-color-secondary);
+    background: rgba(var(--ion-color-secondary-rgb), 0.1);
+  }
+
+  &.other-month {
+    color: var(--ion-color-medium);
+    background: var(--ion-color-light);
+
+    .appointment-count {
+      background: var(--ion-color-medium);
+    }
+  }
+
+  .day-number {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .appointment-indicators {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .appointment-indicator {
+    height: 4px;
+    border-radius: 2px;
+    margin: 0 2px;
+
+    &.primary {
+      background: var(--ion-color-primary);
+    }
+
+    &.warning {
+      background: var(--ion-color-warning);
+    }
+
+    &.danger {
+      background: var(--ion-color-danger);
+    }
+
+    &.success {
+      background: var(--ion-color-success);
+    }
+  }
+
+  .appointment-count {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--ion-color-primary);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+}
+
+.selected-appointments {
+  margin: 16px;
+
+  .no-appointments {
+    text-align: center;
+    padding: 32px;
+    color: var(--ion-color-medium);
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+  }
+}
+
+.appointment-item {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --inner-padding-end: 0;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border-left: 4px solid;
+
+  &.primary {
+    border-left-color: var(--ion-color-primary);
+  }
+
+  &.warning {
+    border-left-color: var(--ion-color-warning);
+  }
+
+  &.danger {
+    border-left-color: var(--ion-color-danger);
+  }
+
+  &.success {
+    border-left-color: var(--ion-color-success);
+  }
+
+  .appointment-content {
+    h3 {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--ion-color-dark);
+    }
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+      font-size: 0.9rem;
+      color: var(--ion-color-medium);
+
+      ion-icon {
+        font-size: 1rem;
+      }
+    }
+
+    .symptoms {
+      font-style: italic;
+      color: var(--ion-color-dark);
+      background: var(--ion-color-light);
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px !important;
+    }
+  }
+
+  ion-badge {
+    font-size: 0.7rem;
+    text-transform: capitalize;
+  }
+}
+
+.no-selection {
+  margin: 16px;
+
+  .no-selection-content {
+    text-align: center;
+    padding: 48px 24px;
+
+    .empty-icon {
+      font-size: 4rem;
+      color: var(--ion-color-medium);
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    h3 {
+      color: var(--ion-color-medium);
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .calendar-day {
+    min-height: 60px;
+    padding: 4px 2px;
+
+    .day-number {
+      font-size: 0.9rem;
+    }
+
+    .appointment-indicators {
+      display: none;
+    }
+
+    .appointment-count {
+      width: 16px;
+      height: 16px;
+      font-size: 0.6rem;
+    }
+  }
+
+  .calendar-weekdays .weekday {
+    padding: 8px 4px;
+    font-size: 0.8rem;
+  }
+
+  .appointment-item {
+    --padding-start: 8px;
+    --padding-end: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-nav {
+    padding: 12px;
+
+    .month-title {
+      font-size: 1rem;
+    }
+  }
+
+  .calendar-container {
+    margin: 8px;
+  }
+
+  .calendar-day {
+    min-height: 50px;
+  }
+}
+
+// Animation for calendar transitions
+.calendar-days {
+  transition: all 0.3s ease;
+}
+
+// Loading state
+ion-skeleton-text {
+  border-radius: 8px;
+}

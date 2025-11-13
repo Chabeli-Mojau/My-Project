@@ -1,0 +1,335 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Market Insights & AI Predictions</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshPredictions()" [disabled]="isGeneratingPredictions" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="refresh"></ion-icon>
+        Refresh AI
+      </ion-button>
+      <ion-button (click)="exportMarketReport()" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="download"></ion-icon>
+        Export
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="market-container">
+    <!-- Market Statistics -->
+    <div class="stats-grid">
+      <ion-card color="primary">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="pricetags" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ marketStats.activeListings }}</div>
+              <div class="stat-label">Active Listings</div>
+              <div class="stat-subtext">Total: {{ marketStats.totalListings }}</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="success">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="cash" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">M {{ marketStats.averagePrice.toLocaleString() }}</div>
+              <div class="stat-label">Average Price</div>
+              <div class="stat-trend positive" *ngIf="marketStats.priceChange30d > 0">
+                +{{ marketStats.priceChange30d }}%
+              </div>
+              <div class="stat-trend negative" *ngIf="marketStats.priceChange30d < 0">
+                {{ marketStats.priceChange30d }}%
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="warning">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="trending-up" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">M {{ marketStats.totalValue.toLocaleString() }}</div>
+              <div class="stat-label">Total Market Value</div>
+              <div class="stat-subtext">Active listings only</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="tertiary">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="trophy" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value" style="text-transform: capitalize;">{{ marketStats.mostPopularCategory }}</div>
+              <div class="stat-label">Most Popular</div>
+              <div class="stat-subtext">By listings count</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <ion-card>
+        <ion-card-content>
+          <ion-grid class="filters-grid">
+            <ion-row>
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Time Range</ion-label>
+                  <ion-select [value]="timeRange" (ionChange)="timeRange = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let range of timeRanges" [value]="range.value">
+                      {{ range.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Animal Type</ion-label>
+                  <ion-select [value]="animalType" (ionChange)="animalType = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let type of animalTypes" [value]="type.value">
+                      {{ type.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Region</ion-label>
+                  <ion-select [value]="region" (ionChange)="region = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let region of regions" [value]="region.value">
+                      {{ region.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #priceTrendsChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #marketShareChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <ion-row>
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #regionalPricesChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <ion-col size="12" size-lg="6">
+            <ion-card>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #demandSupplyChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- AI Predictions Section -->
+    <div class="predictions-section">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="analytics" color="warning"></ion-icon>
+            AI Market Predictions
+          </ion-card-title>
+          <ion-card-subtitle>
+            Last updated: {{ lastPredictionUpdate }}
+            <ion-spinner *ngIf="isGeneratingPredictions" name="crescent" class="small-spinner"></ion-spinner>
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="predictions-grid">
+            <div *ngFor="let prediction of aiPredictions" class="prediction-card" 
+                 [class.positive-trend]="prediction.trend === 'up'"
+                 [class.negative-trend]="prediction.trend === 'down'"
+                 [class.neutral-trend]="prediction.trend === 'stable'">
+              <div class="prediction-header">
+                <div class="commodity-info">
+                  <h4>{{ prediction.commodity }}</h4>
+                  <div class="price-info">
+                    <span class="current-price">M {{ prediction.currentPrice.toLocaleString() }}</span>
+                    <ion-icon [name]="getTrendIcon(prediction.trend)" [color]="getTrendColor(prediction.trend)"></ion-icon>
+                    <span class="predicted-price">M {{ prediction.predictedPrice.toLocaleString() }}</span>
+                  </div>
+                </div>
+                <div class="prediction-meta">
+                  <ion-badge [color]="getTrendColor(prediction.trend)">
+                    {{ prediction.trend === 'up' ? '↑' : prediction.trend === 'down' ? '↓' : '→' }}
+                    {{ (((prediction.predictedPrice - prediction.currentPrice) / prediction.currentPrice) * 100).toFixed(1) }}%
+                  </ion-badge>
+                  <ion-badge [color]="getRiskLevelColor(prediction.riskLevel)" class="risk-badge">
+                    {{ prediction.riskLevel }} Risk
+                  </ion-badge>
+                </div>
+              </div>
+              
+              <div class="prediction-details">
+                <div class="confidence-meter">
+                  <div class="confidence-label">Confidence:</div>
+                  <div class="confidence-bar">
+                    <div class="confidence-fill" [style.width.%]="prediction.confidence * 100"></div>
+                    <span class="confidence-value">{{ (prediction.confidence * 100).toFixed(1) }}%</span>
+                  </div>
+                </div>
+                
+                <p class="recommendation-preview">{{ prediction.recommendation }}</p>
+              </div>
+
+              <div class="prediction-actions">
+                <ion-button fill="outline" size="small" (click)="viewPredictionDetails(prediction)">
+                  <ion-icon slot="start" name="information-circle"></ion-icon>
+                  Details
+                </ion-button>
+                <ion-button fill="solid" size="small" color="warning" (click)="setPriceAlert(prediction)">
+                  <ion-icon slot="start" name="notifications"></ion-icon>
+                  Alert
+                </ion-button>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Trading Opportunities -->
+    <div class="opportunities-section">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Trading Opportunities</ion-card-title>
+          <ion-card-subtitle>AI-identified best market positions</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="opportunities-list">
+            <div class="opportunity-item positive">
+              <div class="opportunity-icon">
+                <ion-icon name="trending-up" color="success"></ion-icon>
+              </div>
+              <div class="opportunity-info">
+                <h4>Buy Cattle for Medium-term</h4>
+                <p>Expected 4.7% price increase in 30 days with 82% confidence</p>
+                <div class="opportunity-meta">
+                  <span class="timeframe">30-day horizon</span>
+                  <span class="potential">Potential: +M 400 per head</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="opportunity-item positive">
+              <div class="opportunity-icon">
+                <ion-icon name="trending-up" color="success"></ion-icon>
+              </div>
+              <div class="opportunity-info">
+                <h4>Invest in Goat Breeding</h4>
+                <p>Strong demand growth with limited supply, 6.25% expected returns</p>
+                <div class="opportunity-meta">
+                  <span class="timeframe">Short-term</span>
+                  <span class="potential">Potential: +M 50 per animal</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="opportunity-item negative">
+              <div class="opportunity-icon">
+                <ion-icon name="trending-down" color="danger"></ion-icon>
+              </div>
+              <div class="opportunity-info">
+                <h4>Sell Sheep Inventory</h4>
+                <p>Expected 4.2% price decline due to market oversupply</p>
+                <div class="opportunity-meta">
+                  <span class="timeframe">Immediate action</span>
+                  <span class="potential">Risk: -M 50 per animal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="opportunities-actions">
+            <ion-button fill="outline" color="primary" (click)="generateTradingOpportunities()">
+              <ion-icon slot="start" name="search"></ion-icon>
+              Find More Opportunities
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Recent Market Activity -->
+    <div class="recent-activity-section">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Recent Market Listings</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="listings-list">
+            <div *ngFor="let listing of marketListings" class="listing-item">
+              <div class="listing-header">
+                <div class="listing-info">
+                  <h4>{{ listing.title }}</h4>
+                  <p class="listing-details">{{ listing.animalType }} • {{ listing.breed }} • {{ listing.age }} months</p>
+                </div>
+                <div class="listing-price">
+                  <strong>M {{ listing.price.toLocaleString() }}</strong>
+                </div>
+              </div>
+              <div class="listing-footer">
+                <span class="listing-location">{{ listing.location }}</span>
+                <span class="listing-seller">By: {{ listing.sellerName }}</span>
+                <span class="listing-date">{{ listing.createdAt | date:'shortDate' }}</span>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

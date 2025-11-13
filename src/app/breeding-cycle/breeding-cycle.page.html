@@ -1,0 +1,264 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/farmer-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Breeding Cycle</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="loadData()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Segment Tabs -->
+  <ion-segment [value]="selectedTab" (ionChange)="onSegmentChange($event)">
+    <ion-segment-button value="records">
+      <ion-label>Records</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="predictions">
+      <ion-label>AI Predictions</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="new">
+      <ion-label>New Record</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Loading breeding data...</p>
+  </div>
+
+  <!-- Breeding Records Tab -->
+  <div *ngIf="!loading && selectedTab === 'records'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Breeding Records</ion-card-title>
+        <ion-card-subtitle>Track your livestock breeding activities</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list>
+          <ion-item-sliding *ngFor="let record of breedingRecords">
+            <ion-item>
+              <ion-icon 
+                [name]="getStatusIcon(record.status)" 
+                slot="start" 
+                [color]="getStatusColor(record.status)">
+              </ion-icon>
+              
+              <ion-label>
+                <h3>{{ record.animalName }}</h3>
+                <p>{{ record.animalType }} • {{ record.breed }}</p>
+                <p>
+                  <small>
+                    Bred: {{ record.breedingDate | date:'mediumDate' }} • 
+                    Expected: {{ record.expectedBirthDate | date:'mediumDate' }}
+                  </small>
+                </p>
+                <ion-badge [color]="getStatusColor(record.status)">
+                  {{ record.status }}
+                </ion-badge>
+                <ion-badge *ngIf="record.pregnancyConfirmed" color="success">
+                  Confirmed
+                </ion-badge>
+              </ion-label>
+
+              <ion-note slot="end">
+                {{ getDaysUntil(record.expectedBirthDate) }}
+              </ion-note>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option 
+                *ngIf="record.status !== 'birth' && record.status !== 'failed'"
+                color="success" 
+                (click)="updateRecordStatus(record.id!, 'birth')">
+                <ion-icon slot="icon-only" name="paw"></ion-icon>
+                Birth
+              </ion-item-option>
+              
+              <ion-item-option 
+                *ngIf="record.status !== 'failed'"
+                color="danger" 
+                (click)="updateRecordStatus(record.id!, 'failed')">
+                <ion-icon slot="icon-only" name="close"></ion-icon>
+                Failed
+              </ion-item-option>
+              
+              <ion-item-option color="danger" (click)="deleteRecord(record.id!)">
+                <ion-icon slot="icon-only" name="trash"></ion-icon>
+                Delete
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+
+        <div *ngIf="breedingRecords.length === 0" class="empty-state">
+          <ion-icon name="heart-outline" size="large"></ion-icon>
+          <h3>No Breeding Records</h3>
+          <p>Start by adding your first breeding record</p>
+          <ion-button (click)="selectedTab = 'new'" fill="outline">
+            Add Record
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- AI Predictions Tab -->
+  <div *ngIf="!loading && selectedTab === 'predictions'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>AI Breeding Predictions</ion-card-title>
+        <ion-card-subtitle>Smart recommendations for optimal breeding</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let prediction of predictions" (click)="showPredictionDetails(prediction)" button>
+            <ion-avatar slot="start">
+              <div class="probability-circle" [class]="getProbabilityColor(prediction.successProbability)">
+                {{ (prediction.successProbability * 100).toFixed(0) }}%
+              </div>
+            </ion-avatar>
+            
+            <ion-label>
+              <h3>{{ prediction.animalName }}</h3>
+              <p>Optimal Date: {{ prediction.optimalBreedingDate | date:'mediumDate' }}</p>
+              <p>{{ prediction.recommendedAction }}</p>
+              
+              <ion-chip *ngIf="prediction.riskFactors.length > 0" color="warning" outline>
+                <ion-label>{{ prediction.riskFactors.length }} risk factors</ion-label>
+              </ion-chip>
+            </ion-label>
+
+            <ion-badge slot="end" [color]="getProbabilityColor(prediction.successProbability)">
+              {{ prediction.successProbability >= 0.8 ? 'High' : prediction.successProbability >= 0.6 ? 'Medium' : 'Low' }}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="predictions.length === 0" class="empty-state">
+          <ion-icon name="analytics-outline" size="large"></ion-icon>
+          <h3>No Predictions Available</h3>
+          <p>Add female animals to get breeding predictions</p>
+        </div>
+
+        <!-- Prediction Insights -->
+        <ion-card *ngIf="predictions.length > 0" color="light">
+          <ion-card-header>
+            <ion-card-title>Prediction Insights</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p><strong>High Success (80%+):</strong> Optimal conditions for breeding</p>
+            <p><strong>Medium Success (60-79%):</strong> Good conditions with minor risks</p>
+            <p><strong>Low Success (Below 60%):</strong> Consider waiting or consult vet</p>
+          </ion-card-content>
+        </ion-card>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- New Record Tab -->
+  <div *ngIf="!loading && selectedTab === 'new'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Add Breeding Record</ion-card-title>
+        <ion-card-subtitle>Record new breeding activity</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-list>
+          <!-- Animal Selection -->
+          <ion-item>
+            <ion-label position="stacked">Select Animal *</ion-label>
+            <ion-select [(ngModel)]="newRecord.animalId" placeholder="Choose animal">
+              <ion-select-option *ngFor="let animal of femaleAnimals" [value]="animal.id">
+                {{ animal.name }} ({{ animal.type }} - {{ animal.breed }})
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Breeding Date -->
+          <ion-item>
+            <ion-label position="stacked">Breeding Date *</ion-label>
+            <ion-datetime 
+              [(ngModel)]="newRecord.breedingDate" 
+              presentation="date"
+              placeholder="Select date">
+            </ion-datetime>
+          </ion-item>
+
+          <!-- Status -->
+          <ion-item>
+            <ion-label position="stacked">Status</ion-label>
+            <ion-select [(ngModel)]="newRecord.status">
+              <ion-select-option value="in-progress">In Progress</ion-select-option>
+              <ion-select-option value="pregnant">Pregnant</ion-select-option>
+              <ion-select-option value="birth">Birth Occurred</ion-select-option>
+              <ion-select-option value="failed">Failed</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Pregnancy Confirmed -->
+          <ion-item>
+            <ion-label>Pregnancy Confirmed</ion-label>
+            <ion-checkbox [(ngModel)]="newRecord.pregnancyConfirmed" slot="start"></ion-checkbox>
+          </ion-item>
+
+          <!-- Notes -->
+          <ion-item>
+            <ion-label position="stacked">Notes</ion-label>
+            <ion-textarea 
+              [(ngModel)]="newRecord.notes" 
+              placeholder="Any additional notes..."
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+        </ion-list>
+
+        <!-- Form Actions -->
+        <ion-button 
+          expand="block" 
+          (click)="addBreedingRecord()" 
+          [disabled]="!newRecord.animalId || !newRecord.breedingDate">
+          Add Breeding Record
+        </ion-button>
+
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium" 
+          (click)="resetForm()">
+          Clear Form
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Quick Stats -->
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6">
+          <ion-card color="primary">
+            <ion-card-content class="stat-card">
+              <h3>{{ breedingRecords.length }}</h3>
+              <p>Total Records</p>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="6">
+          <ion-card color="success">
+            <ion-card-content class="stat-card">
+              <h3>{{ pregnantCount }}</h3>
+              <p>Currently Pregnant</p>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

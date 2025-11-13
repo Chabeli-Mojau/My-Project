@@ -1,0 +1,148 @@
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-text {
+    h2 {
+      margin: 0;
+      font-size: 1.8em;
+      font-weight: bold;
+    }
+    
+    p {
+      margin: 4px 0 0 0;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.badge-margin {
+  margin-right: 4px;
+  margin-bottom: 4px;
+}
+
+.user-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.avatar-initials {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  
+  &.role-admin {
+    background: linear-gradient(135deg, var(--ion-color-danger), #ff6b6b);
+  }
+  
+  &.role-manager {
+    background: linear-gradient(135deg, var(--ion-color-warning), #ffa726);
+  }
+  
+  &.role-farmer {
+    background: linear-gradient(135deg, var(--ion-color-success), #66bb6a);
+  }
+  
+  &.role-viewer {
+    background: linear-gradient(135deg, var(--ion-color-primary), #42a5f5);
+  }
+}
+
+// User details styling
+.user-details {
+  text-align: left;
+  
+  p {
+    margin-bottom: 8px;
+    
+    strong {
+      color: var(--ion-color-dark);
+    }
+  }
+  
+  h4 {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    color: var(--ion-color-dark);
+  }
+  
+  ul {
+    padding-left: 20px;
+    margin: 0;
+    
+    li {
+      margin-bottom: 4px;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .stat-item {
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .user-badges {
+    flex-direction: row;
+    align-items: center;
+  }
+  
+  .badge-margin {
+    margin-right: 2px;
+    margin-bottom: 0;
+  }
+}
+
+// List item styling
+ion-item-sliding {
+  margin-bottom: 1px;
+  
+  ion-item {
+    --padding-start: 8px;
+    --inner-padding-end: 8px;
+  }
+}
+
+// Empty state styling
+ion-item .ion-text-center {
+  padding: 40px 0;
+  
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  h3 {
+    margin: 0 0 8px 0;
+    color: var(--ion-color-medium);
+  }
+  
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+  }
+}
+
+// Permission checkboxes
+ion-checkbox {
+  --size: 18px;
+  --checkbox-background-checked: var(--ion-color-primary);
+}
+
+ion-checkbox::part(container) {
+  border-radius: 6px;
+  border: 2px solid var(--ion-color-medium);
+}

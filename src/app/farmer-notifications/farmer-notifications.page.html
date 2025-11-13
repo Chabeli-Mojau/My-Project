@@ -1,0 +1,303 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/farmer-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>My Notifications</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshNotifications()" fill="clear">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="presentFilterMenu($event)" fill="clear">
+        <ion-icon slot="icon-only" name="filter"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Notifications Summary -->
+  <ion-grid class="summary-grid" *ngIf="notifications.length > 0">
+    <ion-row>
+      <ion-col size="6" size-md="3" *ngFor="let summary of notificationSummary">
+        <ion-card class="summary-card" [class]="summary.type">
+          <ion-card-content>
+            <div class="summary-content">
+              <div class="summary-icon">
+                <ion-icon [name]="summary.icon"></ion-icon>
+              </div>
+              <div class="summary-info">
+                <h3>{{ summary.count }}</h3>
+                <p>{{ summary.label }}</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Notifications List -->
+  <ion-list lines="full" class="notifications-list">
+    <!-- Group by Date -->
+    <div *ngFor="let group of groupedNotifications">
+      <ion-list-header>
+        <ion-label>{{ group.date }}</ion-label>
+      </ion-list-header>
+
+      <ion-item 
+        *ngFor="let notification of group.notifications" 
+        class="notification-item" 
+        [class]="notification.type"
+        [class.unread]="!notification.isRead"
+        (click)="viewNotification(notification)">
+        
+        <div slot="start" class="notification-icon" [class]="notification.type">
+          <ion-icon [name]="getNotificationIcon(notification.type)"></ion-icon>
+        </div>
+        
+        <ion-label class="notification-content">
+          <div class="notification-header">
+            <h2>{{ notification.title }}</h2>
+            <span class="time">{{ formatTime(notification.createdAt) }}</span>
+            <ion-badge *ngIf="!notification.isRead" color="primary" class="unread-badge">
+              New
+            </ion-badge>
+          </div>
+          
+          <p class="message">{{ notification.message }}</p>
+          
+          <div class="notification-meta">
+            <ion-chip [color]="getTypeColor(notification.type)" outline class="type-chip">
+              <ion-icon [name]="getNotificationIcon(notification.type)"></ion-icon>
+              <ion-label>{{ getTypeDisplay(notification.type) }}</ion-label>
+            </ion-chip>
+            
+            <span class="priority" *ngIf="notification.priority === 'high' || notification.priority === 'urgent'">
+              <ion-icon name="warning"></ion-icon>
+              {{ notification.priority | titlecase }}
+            </span>
+          </div>
+
+          <!-- Action Buttons for Specific Notification Types -->
+          <div class="notification-actions" *ngIf="hasActions(notification)">
+            <ion-button 
+              size="small" 
+              fill="outline" 
+              color="primary"
+              (click)="handleNotificationAction(notification, 'view')"
+              *ngIf="notification.type === 'market'">
+              <ion-icon slot="start" name="trending-up"></ion-icon>
+              View Market Details
+            </ion-button>
+            
+            <ion-button 
+              size="small" 
+              fill="outline" 
+              color="success"
+              (click)="handleNotificationAction(notification, 'schedule')"
+              *ngIf="notification.type === 'health'">
+              <ion-icon slot="start" name="calendar"></ion-icon>
+              Schedule Appointment
+            </ion-button>
+            
+            <ion-button 
+              size="small" 
+              fill="outline" 
+              color="warning"
+              (click)="handleNotificationAction(notification, 'learn')"
+              *ngIf="notification.type === 'info' || notification.type === 'reminder'">
+              <ion-icon slot="start" name="book"></ion-icon>
+              Learn More
+            </ion-button>
+          </div>
+        </ion-label>
+
+        <div slot="end" class="notification-actions-mini">
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            color="medium"
+            (click)="toggleReadStatus(notification, $event)">
+            <ion-icon 
+              slot="icon-only" 
+              [name]="notification.isRead ? 'mail' : 'mail-open'">
+            </ion-icon>
+          </ion-button>
+          
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            color="medium"
+            (click)="toggleImportant(notification, $event)">
+            <ion-icon 
+              slot="icon-only" 
+              [name]="notification.isImportant ? 'star' : 'star-outline'"
+              [color]="notification.isImportant ? 'warning' : 'medium'">
+            </ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredNotifications.length === 0" class="empty-state">
+      <ion-icon name="notifications-off" class="empty-icon"></ion-icon>
+      <h3>No Notifications</h3>
+      <p *ngIf="currentFilter !== 'all'">
+        No {{ currentFilter }} notifications found. Try adjusting your filters.
+      </p>
+      <p *ngIf="currentFilter === 'all'">
+        You don't have any notifications yet. Notifications from the admin will appear here.
+      </p>
+      <ion-button (click)="refreshNotifications()" fill="clear">
+        <ion-icon slot="start" name="refresh"></ion-icon>
+        Refresh
+      </ion-button>
+    </div>
+  </ion-list>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading notifications...</p>
+  </div>
+
+  <!-- Quick Actions Footer -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button>
+      <ion-icon name="chevron-up"></ion-icon>
+    </ion-fab-button>
+    <ion-fab-list side="top">
+      <ion-fab-button (click)="markAllAsRead()" color="success">
+        <ion-icon name="checkmark-done"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button (click)="presentFilterMenu($event)" color="primary">
+        <ion-icon name="filter"></ion-icon>
+      </ion-fab-button>
+      <ion-fab-button (click)="refreshNotifications()" color="secondary">
+        <ion-icon name="refresh"></ion-icon>
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>
+
+<!-- Notification Detail Modal -->
+<ion-modal [isOpen]="isDetailModalOpen" (ionModalDidDismiss)="closeDetailModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="closeDetailModal()">Close</ion-button>
+        </ion-buttons>
+        <ion-title>Notification Details</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="toggleImportant(selectedNotification)" fill="clear">
+            <ion-icon 
+              slot="icon-only" 
+              [name]="selectedNotification?.isImportant ? 'star' : 'star-outline'"
+              [color]="selectedNotification?.isImportant ? 'warning' : 'medium'">
+            </ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding" *ngIf="selectedNotification">
+      <div class="notification-detail">
+        <div class="detail-header">
+          <div class="detail-icon" [class]="selectedNotification.type">
+            <ion-icon [name]="getNotificationIcon(selectedNotification.type)"></ion-icon>
+          </div>
+          <div class="detail-title">
+            <h1>{{ selectedNotification.title }}</h1>
+            <div class="detail-meta">
+              <ion-chip [color]="getTypeColor(selectedNotification.type)" outline>
+                <ion-icon [name]="getNotificationIcon(selectedNotification.type)"></ion-icon>
+                <ion-label>{{ getTypeDisplay(selectedNotification.type) }}</ion-label>
+              </ion-chip>
+              <span class="detail-time">{{ formatDetailedDate(selectedNotification.createdAt) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-content">
+          <div class="message-content">
+            <p>{{ selectedNotification.message }}</p>
+          </div>
+
+          <!-- Additional Details Based on Type -->
+          <div class="additional-info" *ngIf="selectedNotification.type === 'market'">
+            <ion-card color="light">
+              <ion-card-header>
+                <ion-card-title>Market Update Details</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <p>Current livestock market prices and trends for your region.</p>
+                <ion-button expand="block" color="primary" (click)="viewMarketDetails()">
+                  <ion-icon slot="start" name="trending-up"></ion-icon>
+                  View Full Market Report
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </div>
+
+          <div class="additional-info" *ngIf="selectedNotification.type === 'health'">
+            <ion-card color="light">
+              <ion-card-header>
+                <ion-card-title>Health Advisory</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <p>Important health information for your livestock.</p>
+                <ion-button expand="block" color="success" (click)="scheduleVetAppointment()">
+                  <ion-icon slot="start" name="medical"></ion-icon>
+                  Contact Veterinarian
+                </ion-button>
+              </ion-card-content>
+            </ion-card>
+          </div>
+
+          <div class="additional-info" *ngIf="selectedNotification.priority === 'urgent'">
+            <ion-card color="danger">
+              <ion-card-header>
+                <ion-card-title color="light">
+                  <ion-icon name="warning"></ion-icon>
+                  Urgent Notification
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <p color="light">This notification requires your immediate attention.</p>
+              </ion-card-content>
+            </ion-card>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="detail-actions">
+            <ion-button 
+              expand="block" 
+              color="primary" 
+              (click)="handleNotificationAction(selectedNotification, 'view')"
+              *ngIf="selectedNotification.type === 'market'">
+              View Market Details
+            </ion-button>
+            
+            <ion-button 
+              expand="block" 
+              color="success" 
+              (click)="handleNotificationAction(selectedNotification, 'schedule')"
+              *ngIf="selectedNotification.type === 'health'">
+              Schedule Vet Visit
+            </ion-button>
+            
+            <ion-button 
+              expand="block" 
+              color="secondary" 
+              (click)="handleNotificationAction(selectedNotification, 'learn')"
+              *ngIf="selectedNotification.type === 'info'">
+              Learn More
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,283 @@
+// Farmer Dashboard Styles
+:root {
+  --primary-color: #2e7d32;
+  --primary-light: #4caf50;
+  --primary-dark: #1b5e20;
+  --secondary-color: #ff9800;
+  --accent-color: #8bc34a;
+}
+
+// Force light mode for farmer dashboard
+ion-menu {
+  --background: #ffffff;
+  --ion-background-color: #ffffff;
+  
+  ion-content {
+    --background: #ffffff;
+    --color: #000000;
+  }
+  
+  ion-item {
+    --background: #ffffff;
+    --color: #000000;
+    
+    ion-label {
+      color: #000000;
+    }
+  }
+}
+
+.stats-grid {
+  padding: 16px;
+}
+
+.stat-card {
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  &.cattle {
+    --ion-color-primary: var(--accent-color);
+  }
+
+  &.health {
+    --ion-color-primary: var(--primary-light);
+  }
+
+  &.breeding {
+    --ion-color-primary: var(--secondary-color);
+  }
+
+  &.finance {
+    --ion-color-primary: #2196f3;
+  }
+}
+
+.stat-content {
+  display: flex;
+  align-items: center;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  background-color: rgba(var(--ion-color-primary-rgb), 0.1);
+  color: var(--ion-color-primary);
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.stat-info {
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: var(--ion-color-dark);
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+  }
+}
+
+.charts-grid {
+  padding: 0 16px 16px;
+}
+
+.chart-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  ion-card-header {
+    padding-bottom: 8px;
+  }
+
+  ion-card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+.activity-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  ion-card-header {
+    padding-bottom: 8px;
+  }
+}
+
+.activity-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ion-color-light-shade);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  
+  &.vaccination {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: var(--primary-light);
+  }
+  
+  &.breeding {
+    background-color: rgba(255, 152, 0, 0.1);
+    color: var(--secondary-color);
+  }
+  
+  &.market {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: #2196f3;
+  }
+  
+  &.schedule {
+    background-color: rgba(156, 39, 176, 0.1);
+    color: #9c27b0;
+  }
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.activity-time {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  white-space: nowrap;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background-color: var(--ion-color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--ion-color-light-shade);
+
+  ion-item {
+    --background: transparent;
+    
+    ion-label {
+      p {
+        margin: 4px 0;
+        font-size: 0.8rem;
+        color: var(--ion-color-medium);
+      }
+    }
+  }
+}
+
+// Active menu item style
+ion-item.active {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  --color: var(--ion-color-primary);
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .stat-info h3 {
+    font-size: 1.3rem;
+  }
+  
+  .chart-container {
+    height: 250px;
+  }
+}
+// Add to your existing SCSS
+
+.livestock-item, .appointment-item {
+  margin-bottom: 8px;
+  border-left: 4px solid var(--ion-color-medium);
+  
+  &.healthy {
+    border-left-color: var(--ion-color-success);
+  }
+  
+  &.sick {
+    border-left-color: var(--ion-color-danger);
+  }
+  
+  &.under-treatment {
+    border-left-color: var(--ion-color-warning);
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--ion-color-medium);
+  
+  ion-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    margin-bottom: 16px;
+  }
+}
+
+// Health status badges
+ion-badge[color="success"] {
+  background: var(--ion-color-success);
+}
+
+ion-badge[color="danger"] {
+  background: var(--ion-color-danger);
+}
+
+ion-badge[color="warning"] {
+  background: var(--ion-color-warning);
+}
+
+ion-badge[color="medium"] {
+  background: var(--ion-color-medium);
+}
+
+ion-badge[color="tertiary"] {
+  background: var(--ion-color-tertiary);
+}

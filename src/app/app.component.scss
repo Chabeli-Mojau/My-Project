@@ -1,0 +1,14 @@
+// Force light mode on app root
+:host {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+ion-app {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}

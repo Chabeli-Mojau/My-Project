@@ -1,0 +1,100 @@
+.settings-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.center-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.error-message {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ion-color-danger);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  margin: 24px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--ion-color-light);
+  flex-wrap: wrap;
+}
+
+ion-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  ion-card-header {
+    background: var(--ion-color-light);
+    border-bottom: 1px solid var(--ion-color-light-shade);
+    
+    ion-card-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    ion-card-subtitle {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 16px;
+  
+  ion-toggle {
+    margin-right: 0;
+  }
+}
+
+ion-note {
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 8px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    
+    ion-button {
+      width: 100%;
+    }
+  }
+  
+  ion-card {
+    margin-bottom: 16px;
+  }
+}
+
+// Form styling enhancements
+ion-input, ion-select {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+// Section spacing
+ion-grid {
+  padding: 0;
+}
+
+ion-row {
+  margin-bottom: 8px;
+}

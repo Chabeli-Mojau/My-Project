@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar color="success">
+    <ion-title>Add Animal</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="animalForm" (ngSubmit)="addAnimal()">
+    <ion-item>
+      <ion-label position="floating">Animal Name</ion-label>
+      <ion-input formControlName="name"></ion-input>
+    </ion-item>
+    <ion-note color="danger" *ngIf="f['name'].touched && f['name'].errors?.['required']">
+      Animal name is required.
+    </ion-note>
+
+    <ion-item>
+      <ion-label position="floating">Type</ion-label>
+      <ion-input formControlName="type"></ion-input>
+    </ion-item>
+    <ion-note color="danger" *ngIf="f['type'].touched && f['type'].errors?.['required']">
+      Type is required.
+    </ion-note>
+
+    <ion-item>
+      <ion-label position="floating">Age</ion-label>
+      <ion-input type="number" formControlName="age"></ion-input>
+    </ion-item>
+    <ion-note color="danger" *ngIf="f['age'].touched && f['age'].errors?.['required']">
+      Age is required.
+    </ion-note>
+
+    <ion-item>
+      <ion-label position="floating">Breed</ion-label>
+      <ion-input formControlName="breed"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Health Status</ion-label>
+      <ion-input formControlName="healthStatus"></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" [disabled]="animalForm.invalid || isLoading">
+      {{ isLoading ? 'Saving...' : 'Add Animal' }}
+    </ion-button>
+  </form>
+</ion-content>
+
+<style>
+ion-item {
+  margin-bottom: 10px;
+}
+ion-button {
+  margin-top: 20px;
+}
+</style>

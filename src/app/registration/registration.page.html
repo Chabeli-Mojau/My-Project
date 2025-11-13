@@ -1,0 +1,233 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Create Account</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="container">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Farmer Registration</ion-card-title>
+        <ion-card-subtitle>Create your livestock management account</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form [formGroup]="registrationForm" (ngSubmit)="signup()">
+          
+          <!-- Personal Information Section -->
+          <ion-list-header>
+            <ion-label>Personal Information</ion-label>
+          </ion-list-header>
+
+          <!-- Name Field -->
+          <ion-item [class.error]="name?.invalid && name?.touched">
+            <ion-label position="stacked">
+              First Name *
+              <span *ngIf="name?.invalid && name?.touched" class="error-text">
+                - {{ getErrorMessage('name') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="name" 
+              type="text" 
+              placeholder="Enter your first name"
+              [clearInput]="true">
+            </ion-input>
+          </ion-item>
+
+          <!-- Surname Field -->
+          <ion-item [class.error]="surname?.invalid && surname?.touched">
+            <ion-label position="stacked">
+              Last Name *
+              <span *ngIf="surname?.invalid && surname?.touched" class="error-text">
+                - {{ getErrorMessage('surname') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="surname" 
+              type="text" 
+              placeholder="Enter your last name"
+              [clearInput]="true">
+            </ion-input>
+          </ion-item>
+
+          <!-- Address Field -->
+          <ion-item [class.error]="address?.invalid && address?.touched">
+            <ion-label position="stacked">
+              Address *
+              <span *ngIf="address?.invalid && address?.touched" class="error-text">
+                - {{ getErrorMessage('address') }}
+              </span>
+            </ion-label>
+            <ion-textarea 
+              formControlName="address" 
+              placeholder="Enter your full address"
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Identification Section -->
+          <ion-list-header>
+            <ion-label>Identification</ion-label>
+          </ion-list-header>
+
+          <!-- National ID Field -->
+          <ion-item [class.error]="nationalId?.invalid && nationalId?.touched">
+            <ion-label position="stacked">
+              National ID *
+              <span *ngIf="nationalId?.invalid && nationalId?.touched" class="error-text">
+                - {{ getErrorMessage('nationalId') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="nationalId" 
+              type="text" 
+              placeholder="Enter 12-digit national ID"
+              maxlength="12"
+              [clearInput]="true">
+            </ion-input>
+          </ion-item>
+
+          <!-- Contact Field -->
+          <ion-item [class.error]="contact?.invalid && contact?.touched">
+            <ion-label position="stacked">
+              Phone Number *
+              <span *ngIf="contact?.invalid && contact?.touched" class="error-text">
+                - {{ getErrorMessage('contact') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="contact" 
+              type="tel" 
+              placeholder="+266XXXXXXXX"
+              [clearInput]="true">
+            </ion-input>
+          </ion-item>
+
+          <!-- Account Information Section -->
+          <ion-list-header>
+            <ion-label>Account Information</ion-label>
+          </ion-list-header>
+
+          <!-- Email Field -->
+          <ion-item [class.error]="email?.invalid && email?.touched">
+            <ion-label position="stacked">
+              Email Address *
+              <span *ngIf="email?.invalid && email?.touched" class="error-text">
+                - {{ getErrorMessage('email') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="email" 
+              type="email" 
+              placeholder="Enter your email"
+              [clearInput]="true">
+            </ion-input>
+          </ion-item>
+
+          <!-- Role Field -->
+          <ion-item [class.error]="role?.invalid && role?.touched">
+            <ion-label position="stacked">
+              Role *
+              <span *ngIf="role?.invalid && role?.touched" class="error-text">
+                - {{ getErrorMessage('role') }}
+              </span>
+            </ion-label>
+            <ion-select formControlName="role" placeholder="Select your role">
+              <ion-select-option *ngFor="let role of roles" [value]="role.value">
+                {{ role.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Password Field -->
+          <ion-item [class.error]="password?.invalid && password?.touched">
+            <ion-label position="stacked">
+              Password *
+              <span *ngIf="password?.invalid && password?.touched" class="error-text">
+                - {{ getErrorMessage('password') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="password" 
+              [type]="passwordFieldType" 
+              placeholder="Enter your password">
+            </ion-input>
+            <ion-button fill="clear" slot="end" (click)="togglePasswordVisibility('password')">
+              <ion-icon [name]="passwordFieldType === 'password' ? 'eye-off' : 'eye'"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Password Requirements -->
+          <div class="password-requirements" *ngIf="password?.dirty">
+            <ion-note [class.valid]="password?.value?.length >= 8">
+              • At least 8 characters
+            </ion-note>
+            <ion-note [class.valid]="hasUpperCase()">
+              • One uppercase letter
+            </ion-note>
+            <ion-note [class.valid]="hasLowerCase()">
+              • One lowercase letter
+            </ion-note>
+            <ion-note [class.valid]="hasNumbers()">
+              • One number
+            </ion-note>
+            <ion-note [class.valid]="hasSpecialChar()">
+              • One special character
+            </ion-note>
+          </div>
+
+          <!-- Confirm Password Field -->
+          <ion-item [class.error]="confirmPassword?.invalid && confirmPassword?.touched">
+            <ion-label position="stacked">
+              Confirm Password *
+              <span *ngIf="confirmPassword?.invalid && confirmPassword?.touched" class="error-text">
+                - {{ getErrorMessage('confirmPassword') }}
+              </span>
+            </ion-label>
+            <ion-input 
+              formControlName="confirmPassword" 
+              [type]="confirmPasswordFieldType" 
+              placeholder="Confirm your password">
+            </ion-input>
+            <ion-button fill="clear" slot="end" (click)="togglePasswordVisibility('confirmPassword')">
+              <ion-icon [name]="confirmPasswordFieldType === 'password' ? 'eye-off' : 'eye'"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Submit Button -->
+          <ion-button 
+            type="submit" 
+            expand="block" 
+            [disabled]="registrationForm.invalid || isLoading"
+            class="submit-button">
+            <ion-spinner *ngIf="isLoading" slot="start"></ion-spinner>
+            {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+          </ion-button>
+
+          <!-- Reset Button -->
+          <ion-button 
+            type="button" 
+            expand="block" 
+            fill="outline" 
+            (click)="resetForm()"
+            [disabled]="isLoading">
+            Reset Form
+          </ion-button>
+
+          <!-- Login Link -->
+          <div class="login-link">
+            <p>Already have an account? 
+              <a (click)="goToLogin()" class="link">Sign In</a>
+            </p>
+          </div>
+
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

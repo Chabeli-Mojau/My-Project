@@ -1,0 +1,486 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Farmer Notifications</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()" fill="clear">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="presentStatsMenu($event)" fill="clear">
+        <ion-icon slot="icon-only" name="stats-chart"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Quick Stats -->
+  <ion-grid class="stats-grid">
+    <ion-row>
+      <ion-col size="6" size-md="3" *ngFor="let stat of notificationStats">
+        <ion-card class="stat-card" [class]="stat.type">
+          <ion-card-content>
+            <div class="stat-content">
+              <div class="stat-icon">
+                <ion-icon [name]="stat.icon"></ion-icon>
+              </div>
+              <div class="stat-info">
+                <h3>{{ stat.value }}</h3>
+                <p>{{ stat.label }}</p>
+                <small [class]="stat.trendClass" *ngIf="stat.trend">
+                  <ion-icon [name]="stat.trendIcon"></ion-icon>
+                  {{ stat.trend }}
+                </small>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Action Bar -->
+  <ion-toolbar color="light">
+    <ion-buttons slot="start">
+      <ion-button color="primary" (click)="openSendNotificationModal()">
+        <ion-icon slot="start" name="notifications"></ion-icon>
+        Send Notification
+      </ion-button>
+      <ion-button color="secondary" (click)="openScheduledNotifications()" fill="outline">
+        <ion-icon slot="start" name="time"></ion-icon>
+        Scheduled
+      </ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-segment [(ngModel)]="notificationFilter" (ionChange)="filterNotifications()">
+        <ion-segment-button value="all">
+          <ion-label>All</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="sent">
+          <ion-label>Sent</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="scheduled">
+          <ion-label>Scheduled</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Notifications List -->
+  <ion-list lines="full" class="notifications-list">
+    <ion-item-sliding *ngFor="let notification of filteredNotifications">
+      <ion-item class="notification-item" [class]="notification.status">
+        <div slot="start" class="notification-icon" [class]="notification.type">
+          <ion-icon [name]="getNotificationIcon(notification.type)"></ion-icon>
+        </div>
+        
+        <ion-label class="notification-content">
+          <h2>{{ notification.title }}</h2>
+          <p class="message">{{ notification.message }}</p>
+          
+          <div class="notification-meta">
+            <span class="target">
+              <ion-icon name="people"></ion-icon>
+              {{ getTargetDisplay(notification.target) }}
+            </span>
+            <span class="separator">•</span>
+            <span class="date">
+              <ion-icon name="time"></ion-icon>
+              {{ formatDate(notification.createdAt) }}
+            </span>
+            <span class="separator">•</span>
+            <span class="status" [class]="notification.status">
+              {{ notification.status }}
+            </span>
+          </div>
+
+          <!-- Delivery Stats -->
+          <div class="delivery-stats" *ngIf="notification.status === 'sent'">
+            <ion-progress-bar 
+              [value]="getDeliveryRate(notification)" 
+              [color]="getDeliveryColor(notification)">
+            </ion-progress-bar>
+            <div class="stats-numbers">
+              <small>
+                {{ notification.deliveredCount || 0 }} delivered • 
+                {{ notification.readCount || 0 }} read •
+                {{ getDeliveryRate(notification) * 100 | number:'1.0-0' }}% success
+              </small>
+            </div>
+          </div>
+
+          <!-- Scheduled Info -->
+          <div class="scheduled-info" *ngIf="notification.status === 'scheduled'">
+            <ion-chip color="warning" outline>
+              <ion-icon name="time"></ion-icon>
+              <ion-label>Scheduled for {{ formatScheduledDate(notification.scheduledFor) }}</ion-label>
+            </ion-chip>
+          </div>
+        </ion-label>
+
+        <div slot="end" class="notification-actions">
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            (click)="viewNotificationDetails(notification)"
+            *ngIf="notification.status === 'sent'">
+            <ion-icon slot="icon-only" name="analytics"></ion-icon>
+          </ion-button>
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            color="warning"
+            (click)="rescheduleNotification(notification)"
+            *ngIf="notification.status === 'scheduled'">
+            <ion-icon slot="icon-only" name="create"></ion-icon>
+          </ion-button>
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            color="danger"
+            (click)="cancelNotification(notification)"
+            *ngIf="notification.status === 'scheduled'">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="resendNotification(notification)">
+          <ion-icon slot="icon-only" name="repeat"></ion-icon>
+          Resend
+        </ion-item-option>
+        <ion-item-option color="tertiary" (click)="duplicateNotification(notification)">
+          <ion-icon slot="icon-only" name="copy"></ion-icon>
+          Duplicate
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="deleteNotification(notification)">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+          Delete
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredNotifications.length === 0" class="empty-state">
+      <ion-icon name="notifications-off" class="empty-icon"></ion-icon>
+      <h3>No Notifications Found</h3>
+      <p *ngIf="notificationFilter !== 'all'">
+        No {{ notificationFilter }} notifications found. Try adjusting your filters.
+      </p>
+      <p *ngIf="notificationFilter === 'all'">
+        You haven't sent any notifications yet. Start by sending your first notification to farmers.
+      </p>
+      <ion-button (click)="openSendNotificationModal()" color="primary">
+        <ion-icon slot="start" name="notifications"></ion-icon>
+        Send First Notification
+      </ion-button>
+    </div>
+  </ion-list>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading notifications...</p>
+  </div>
+</ion-content>
+
+<!-- Send Notification Modal -->
+<ion-modal [isOpen]="isSendModalOpen" (ionModalDidDismiss)="closeSendModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="closeSendModal()">Cancel</ion-button>
+        </ion-buttons>
+        <ion-title>Send Notification</ion-title>
+        <ion-buttons slot="end">
+          <ion-button 
+            (click)="scheduleNotification()" 
+            [strong]="true" 
+            color="warning"
+            [disabled]="!notificationForm.valid"
+            *ngIf="!isSending">
+            Schedule
+          </ion-button>
+          <ion-button 
+            (click)="sendNotification()" 
+            [strong]="true" 
+            [disabled]="!notificationForm.valid || isSending">
+            {{ isSending ? 'Sending...' : 'Send Now' }}
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="notificationForm">
+        <ion-list>
+          <!-- Notification Type -->
+          <ion-list-header>
+            <ion-label>Notification Type</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-select 
+              formControlName="type" 
+              label="Type" 
+              placeholder="Select notification type">
+              <ion-select-option value="alert">Alert</ion-select-option>
+              <ion-select-option value="info">Information</ion-select-option>
+              <ion-select-option value="warning">Warning</ion-select-option>
+              <ion-select-option value="success">Success</ion-select-option>
+              <ion-select-option value="reminder">Reminder</ion-select-option>
+              <ion-select-option value="market">Market Update</ion-select-option>
+              <ion-select-option value="health">Health Advisory</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Notification Content -->
+          <ion-list-header>
+            <ion-label>Notification Content</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-label position="stacked">Title *</ion-label>
+            <ion-input 
+              formControlName="title" 
+              type="text" 
+              placeholder="Enter notification title"
+              maxlength="100">
+            </ion-input>
+          </ion-item>
+          <ion-note color="medium" class="char-count">
+            {{ notificationForm.get('title')?.value?.length || 0 }}/100 characters
+          </ion-note>
+
+          <ion-item>
+            <ion-label position="stacked">Message *</ion-label>
+            <ion-textarea 
+              formControlName="message" 
+              rows="4" 
+              placeholder="Enter notification message"
+              maxlength="500">
+            </ion-textarea>
+          </ion-item>
+          <ion-note color="medium" class="char-count">
+            {{ notificationForm.get('message')?.value?.length || 0 }}/500 characters
+          </ion-note>
+
+          <!-- Target Farmers -->
+          <ion-list-header>
+            <ion-label>Target Farmers</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-select 
+              formControlName="targetType" 
+              label="Send To" 
+              (ionChange)="onTargetTypeChange()">
+              <ion-select-option value="all">All Farmers</ion-select-option>
+              <ion-select-option value="region">Farmers by Region</ion-select-option>
+              <ion-select-option value="livestockType">Farmers by Livestock Type</ion-select-option>
+              <ion-select-option value="specific">Specific Farmers</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Region Selection -->
+          <ion-item *ngIf="notificationForm.get('targetType')?.value === 'region'">
+            <ion-select 
+              formControlName="regions" 
+              label="Select Regions" 
+              multiple 
+              placeholder="Choose regions">
+              <ion-select-option value="Maseru">Maseru</ion-select-option>
+              <ion-select-option value="Leribe">Leribe</ion-select-option>
+              <ion-select-option value="Berea">Berea</ion-select-option>
+              <ion-select-option value="Mafeteng">Mafeteng</ion-select-option>
+              <ion-select-option value="Mohale's Hoek">Mohale's Hoek</ion-select-option>
+              <ion-select-option value="Quthing">Quthing</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Livestock Type Selection -->
+          <ion-item *ngIf="notificationForm.get('targetType')?.value === 'livestockType'">
+            <ion-select 
+              formControlName="livestockTypes" 
+              label="Select Livestock Types" 
+              multiple 
+              placeholder="Choose livestock types">
+              <ion-select-option value="cattle">Cattle</ion-select-option>
+              <ion-select-option value="sheep">Sheep</ion-select-option>
+              <ion-select-option value="goats">Goats</ion-select-option>
+              <ion-select-option value="poultry">Poultry</ion-select-option>
+              <ion-select-option value="pigs">Pigs</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Specific Farmers Selection -->
+          <ion-item *ngIf="notificationForm.get('targetType')?.value === 'specific'">
+            <ion-select 
+              formControlName="specificFarmers" 
+              label="Select Farmers" 
+              multiple 
+              placeholder="Choose specific farmers">
+              <ion-select-option 
+                *ngFor="let farmer of farmers" 
+                [value]="farmer.id">
+                {{ farmer.name }} - {{ farmer.location }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Recipient Count -->
+          <ion-item *ngIf="getRecipientCount() > 0">
+            <ion-label>
+              <h3>Estimated Recipients</h3>
+              <p>{{ getRecipientCount() }} farmers will receive this notification</p>
+            </ion-label>
+          </ion-item>
+
+          <!-- Scheduling -->
+          <ion-list-header>
+            <ion-label>Scheduling</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-toggle 
+              formControlName="isScheduled" 
+              (ionChange)="onSchedulingToggle()">
+              Schedule for later
+            </ion-toggle>
+          </ion-item>
+
+          <ion-item *ngIf="notificationForm.get('isScheduled')?.value">
+            <ion-label position="stacked">Schedule Date & Time</ion-label>
+            <ion-datetime 
+              formControlName="scheduledDate"
+              presentation="date-time"
+              [min]="minDate"
+              [max]="maxDate">
+            </ion-datetime>
+          </ion-item>
+
+          <!-- Priority -->
+          <ion-list-header>
+            <ion-label>Priority Settings</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-select 
+              formControlName="priority" 
+              label="Priority Level">
+              <ion-select-option value="low">Low</ion-select-option>
+              <ion-select-option value="normal">Normal</ion-select-option>
+              <ion-select-option value="high">High</ion-select-option>
+              <ion-select-option value="urgent">Urgent</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Form Validation -->
+          <div *ngIf="notificationForm.invalid && notificationForm.touched" class="validation-errors">
+            <ion-text color="danger">
+              <small>Please fill in all required fields correctly.</small>
+            </ion-text>
+          </div>
+        </ion-list>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Notification Analytics Modal -->
+<ion-modal [isOpen]="isAnalyticsModalOpen" (ionModalDidDismiss)="closeAnalyticsModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="closeAnalyticsModal()">Close</ion-button>
+        </ion-buttons>
+        <ion-title>Notification Analytics</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <div *ngIf="selectedNotification" class="analytics-content">
+        <h2>{{ selectedNotification.title }}</h2>
+        <p class="notification-message">{{ selectedNotification.message }}</p>
+        
+        <ion-grid class="analytics-stats">
+          <ion-row>
+            <ion-col size="6">
+              <ion-card class="stat-card">
+                <ion-card-content>
+                  <h3>{{ selectedNotification.sentCount || 0 }}</h3>
+                  <p>Sent</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card class="stat-card">
+                <ion-card-content>
+                  <h3>{{ selectedNotification.deliveredCount || 0 }}</h3>
+                  <p>Delivered</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card class="stat-card">
+                <ion-card-content>
+                  <h3>{{ selectedNotification.readCount || 0 }}</h3>
+                  <p>Read</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="6">
+              <ion-card class="stat-card">
+                <ion-card-content>
+                  <h3>{{ getDeliveryRate(selectedNotification) * 100 | number:'1.0-0' }}%</h3>
+                  <p>Success Rate</p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Delivery Progress</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-progress-bar 
+              [value]="getDeliveryRate(selectedNotification)" 
+              color="success">
+            </ion-progress-bar>
+            <div class="progress-labels">
+              <span>0%</span>
+              <span>100%</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Response Timeline</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="timeline">
+              <div class="timeline-item">
+                <span class="time">Sent</span>
+                <span class="event">{{ formatDate(selectedNotification.createdAt) }}</span>
+              </div>
+              <div class="timeline-item" *ngIf="selectedNotification.firstDelivery">
+                <span class="time">First Delivery</span>
+                <span class="event">{{ formatDate(selectedNotification.firstDelivery) }}</span>
+              </div>
+              <div class="timeline-item" *ngIf="selectedNotification.firstRead">
+                <span class="time">First Read</span>
+                <span class="event">{{ formatDate(selectedNotification.firstRead) }}</span>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,184 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Generate Reports</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()" [disabled]="isGenerating">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Generate Reports</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Report Generation Form -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Generate New Report</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <!-- Report Type -->
+        <ion-item>
+          <ion-label position="stacked">Report Type</ion-label>
+          <ion-select [(ngModel)]="selectedReportType" (ionChange)="onReportTypeChange()" interface="popover">
+            <ion-select-option value="livestock-overview">Livestock Overview</ion-select-option>
+            <ion-select-option value="health-status">Health Status</ion-select-option>
+            <ion-select-option value="breeding-analysis">Breeding Analysis</ion-select-option>
+            <ion-select-option value="vaccination-tracker">Vaccination Tracker</ion-select-option>
+            <ion-select-option value="financial-summary">Financial Summary</ion-select-option>
+            <ion-select-option value="farmer-performance">Farmer Performance</ion-select-option>
+            <ion-select-option value="disease-outbreak">Disease Outbreak</ion-select-option>
+            <ion-select-option value="custom">Custom Report</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Report Title -->
+        <ion-item>
+          <ion-label position="stacked">Report Title</ion-label>
+          <ion-input [(ngModel)]="reportTitle" type="text"></ion-input>
+        </ion-item>
+
+        <!-- Report Description -->
+        <ion-item>
+          <ion-label position="stacked">Description</ion-label>
+          <ion-textarea [(ngModel)]="reportDescription" rows="3"></ion-textarea>
+        </ion-item>
+
+        <!-- Date Range -->
+        <ion-item>
+          <ion-label position="stacked">Start Date</ion-label>
+          <ion-datetime [(ngModel)]="startDate" displayFormat="MMM DD, YYYY"></ion-datetime>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">End Date</ion-label>
+          <ion-datetime [(ngModel)]="endDate" displayFormat="MMM DD, YYYY"></ion-datetime>
+        </ion-item>
+
+        <!-- Output Format -->
+        <ion-item>
+          <ion-label position="stacked">Output Format</ion-label>
+          <ion-select [(ngModel)]="outputFormat" interface="popover">
+            <ion-select-option value="pdf">PDF</ion-select-option>
+            <ion-select-option value="excel">Excel</ion-select-option>
+            <ion-select-option value="json">JSON</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Filters Section -->
+        <ion-item-group *ngIf="selectedReportType">
+          <ion-item-divider>
+            <ion-label>Filters</ion-label>
+          </ion-item-divider>
+
+          <!-- Livestock Type Filter -->
+          <ion-item *ngIf="showLivestockTypeFilter">
+            <ion-label position="stacked">Livestock Type</ion-label>
+            <ion-select [(ngModel)]="filters.livestockType" multiple interface="popover">
+              <ion-select-option value="cattle">Cattle</ion-select-option>
+              <ion-select-option value="sheep">Sheep</ion-select-option>
+              <ion-select-option value="goats">Goats</ion-select-option>
+              <ion-select-option value="poultry">Poultry</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Health Status Filter -->
+          <ion-item *ngIf="showHealthStatusFilter">
+            <ion-label position="stacked">Health Status</ion-label>
+            <ion-select [(ngModel)]="filters.healthStatus" multiple interface="popover">
+              <ion-select-option value="healthy">Healthy</ion-select-option>
+              <ion-select-option value="sick">Sick</ion-select-option>
+              <ion-select-option value="under-treatment">Under Treatment</ion-select-option>
+              <ion-select-option value="quarantined">Quarantined</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Region Filter -->
+          <ion-item *ngIf="showRegionFilter">
+            <ion-label position="stacked">Region</ion-label>
+            <ion-select [(ngModel)]="filters.region" multiple interface="popover">
+              <ion-select-option value="maseru">Maseru</ion-select-option>
+              <ion-select-option value="leribe">Leribe</ion-select-option>
+              <ion-select-option value="berea">Berea</ion-select-option>
+              <ion-select-option value="mokhotlong">Mokhotlong</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Farmer Filter -->
+          <ion-item *ngIf="showFarmerFilter">
+            <ion-label position="stacked">Farmers</ion-label>
+            <ion-select [(ngModel)]="filters.farmerIds" multiple interface="popover">
+              <ion-select-option *ngFor="let farmer of farmers" [value]="farmer.id">{{ farmer.name }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-item-group>
+      </ion-list>
+
+      <ion-button expand="block" (click)="generateReport()" [disabled]="isGenerating || !selectedReportType">
+        <ion-spinner *ngIf="isGenerating"></ion-spinner>
+        Generate Report
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Report Templates -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Quick Templates</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6" *ngFor="let template of reportTemplates">
+            <ion-card [button]="true" (click)="loadTemplate(template)">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon [name]="template.icon" [color]="template.badgeColor"></ion-icon>
+                  {{ template.title }}
+                </ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                {{ template.description }}
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Recent Reports -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Recent Reports</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let report of recentReports">
+          <ion-icon [name]="getReportIcon(report.type)" [color]="getReportColor(report.type)" slot="start"></ion-icon>
+          <ion-label>
+            <h3>{{ report.title }}</h3>
+            <p>{{ report.description }}</p>
+            <p>{{ report.generatedDate | date:'medium' }}</p>
+          </ion-label>
+          <ion-buttons slot="end">
+            <ion-button (click)="viewReport(report)">
+              <ion-icon name="eye"></ion-icon>
+            </ion-button>
+            <ion-button (click)="downloadReport(report)">
+              <ion-icon name="download"></ion-icon>
+            </ion-button>
+            <ion-button (click)="deleteReport(report)" color="danger">
+              <ion-icon name="trash"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

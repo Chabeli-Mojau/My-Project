@@ -1,0 +1,249 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Livestock Management</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="exportToCSV()" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="download"></ion-icon>
+        Export
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="livestock-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <!-- Statistics Cards -->
+    <div *ngIf="!isLoading" class="stats-grid">
+      <ion-card color="primary">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="paw" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.total }}</div>
+              <div class="stat-label">Total Animals</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="success">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="fitness" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.healthy }}</div>
+              <div class="stat-label">Healthy</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="warning">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="medical" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.underTreatment }}</div>
+              <div class="stat-label">Under Treatment</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="danger">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="alert" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.sick + stats.quarantined }}</div>
+              <div class="stat-label">Needs Attention</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Search and Filters -->
+    <div *ngIf="!isLoading" class="filters-section">
+      <ion-card>
+        <ion-card-content>
+          <!-- Search Bar -->
+          <ion-searchbar 
+            [value]="searchQuery"
+            (ionInput)="onSearchChange($event)"
+            placeholder="Search by tag number, owner, or breed..."
+            animated
+            debounce="300">
+          </ion-searchbar>
+
+          <!-- Filters -->
+          <ion-grid class="filters-grid">
+            <ion-row>
+              <ion-col size="12" size-md="3">
+                <ion-item>
+                  <ion-label position="stacked">Animal Type</ion-label>
+                  <ion-select [value]="filter.type" (ionChange)="filter.type = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let type of livestockTypes" [value]="type.value">
+                      {{ type.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="3">
+                <ion-item>
+                  <ion-label position="stacked">Health Status</ion-label>
+                  <ion-select [value]="filter.healthStatus" (ionChange)="filter.healthStatus = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let status of healthStatuses" [value]="status.value">
+                      {{ status.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="3">
+                <ion-item>
+                  <ion-label position="stacked">Location</ion-label>
+                  <ion-select [value]="filter.location" (ionChange)="filter.location = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let location of locations" [value]="location.value">
+                      {{ location.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="3">
+                <ion-item>
+                  <ion-label position="stacked">Status</ion-label>
+                  <ion-select [value]="filter.status" (ionChange)="filter.status = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let status of statuses" [value]="status.value">
+                      {{ status.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-button fill="outline" color="medium" size="small" (click)="clearFilters()">
+                  <ion-icon slot="start" name="refresh"></ion-icon>
+                  Clear Filters
+                </ion-button>
+                <ion-note color="medium" style="margin-left: 12px;">
+                  Showing {{ filteredLivestock.length }} of {{ livestock.length }} animals
+                </ion-note>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Livestock List -->
+    <div *ngIf="!isLoading" class="livestock-list">
+      <ion-card *ngIf="filteredLivestock.length === 0">
+        <ion-card-content class="empty-state">
+          <ion-icon name="paw" color="medium" class="empty-icon"></ion-icon>
+          <h3>No animals found</h3>
+          <p>Try adjusting your search or filters</p>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngFor="let animal of filteredLivestock" class="animal-card">
+        <ion-card>
+          <ion-card-content>
+            <div class="animal-header">
+              <div class="animal-info">
+                <div class="animal-title">
+                  <span class="animal-emoji">{{ getAnimalEmoji(animal.type) }}</span>
+                  <h3>{{ animal.tagNumber }}</h3>
+                </div>
+                <div class="animal-meta">
+                  <ion-badge [color]="getHealthStatusColor(animal.healthStatus)" class="status-badge">
+                    {{ animal.healthStatus }}
+                  </ion-badge>
+                  <ion-badge [color]="getStatusColor(animal.status)" class="status-badge">
+                    {{ animal.status }}
+                  </ion-badge>
+                </div>
+              </div>
+              <div class="animal-actions">
+                <ion-button fill="clear" size="small" (click)="viewAnimalDetails(animal)">
+                  <ion-icon slot="icon-only" name="eye"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" (click)="editAnimal(animal)">
+                  <ion-icon slot="icon-only" name="create"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" color="danger" (click)="deleteAnimal(animal)">
+                  <ion-icon slot="icon-only" name="trash"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+
+            <ion-grid class="animal-details-grid">
+              <ion-row>
+                <ion-col size="6" size-md="3">
+                  <div class="detail-item">
+                    <strong>Type:</strong> {{ animal.type }}
+                  </div>
+                </ion-col>
+                <ion-col size="6" size-md="3">
+                  <div class="detail-item">
+                    <strong>Breed:</strong> {{ animal.breed }}
+                  </div>
+                </ion-col>
+                <ion-col size="6" size-md="3">
+                  <div class="detail-item">
+                    <strong>Age:</strong> {{ animal.age }} months
+                  </div>
+                </ion-col>
+                <ion-col size="6" size-md="3">
+                  <div class="detail-item">
+                    <strong>Weight:</strong> {{ animal.weight }} kg
+                  </div>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <div class="detail-item">
+                    <strong>Owner:</strong> {{ animal.ownerName }}
+                  </div>
+                </ion-col>
+                <ion-col size="12" size-md="6">
+                  <div class="detail-item">
+                    <strong>Location:</strong> {{ animal.location }}
+                  </div>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <ion-button *ngIf="animal.status !== 'sold'" fill="outline" size="small" color="warning" (click)="updateAnimalStatus(animal, 'sold')">
+                Mark as Sold
+              </ion-button>
+              <ion-button *ngIf="animal.status !== 'deceased'" fill="outline" size="small" color="danger" (click)="updateAnimalStatus(animal, 'deceased')">
+                Mark as Deceased
+              </ion-button>
+              <ion-button *ngIf="animal.status !== 'transferred'" fill="outline" size="small" color="tertiary" (click)="updateAnimalStatus(animal, 'transferred')">
+                Mark as Transferred
+              </ion-button>
+              <ion-button *ngIf="animal.status !== 'active'" fill="outline" size="small" color="success" (click)="updateAnimalStatus(animal, 'active')">
+                Mark as Active
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+</ion-content>

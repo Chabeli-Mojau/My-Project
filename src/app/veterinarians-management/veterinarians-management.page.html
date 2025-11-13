@@ -1,0 +1,298 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Veterinarians Management</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshVeterinarians()" fill="clear">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="presentFilterMenu($event)" fill="clear">
+        <ion-icon slot="icon-only" name="filter"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Quick Stats -->
+  <ion-grid class="stats-grid">
+    <ion-row>
+      <ion-col size="6" size-md="3" *ngFor="let stat of vetStats">
+        <ion-card class="stat-card" [class]="stat.type">
+          <ion-card-content>
+            <div class="stat-content">
+              <div class="stat-icon">
+                <ion-icon [name]="stat.icon"></ion-icon>
+              </div>
+              <div class="stat-info">
+                <h3>{{ stat.value }}</h3>
+                <p>{{ stat.label }}</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Action Bar -->
+  <ion-toolbar color="light">
+    <ion-buttons slot="start">
+      <ion-button color="primary" (click)="openAddVeterinarianModal()">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Add Veterinarian
+      </ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-searchbar 
+        placeholder="Search veterinarians..." 
+        [(ngModel)]="searchTerm"
+        (ionInput)="filterVeterinarians()"
+        debounce="300"
+        class="custom-searchbar">
+      </ion-searchbar>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Veterinarians List -->
+  <ion-list lines="full" class="veterinarians-list">
+    <ion-item-sliding *ngFor="let vet of filteredVeterinarians">
+      <ion-item class="vet-item" (click)="viewVeterinarianDetails(vet)">
+        <ion-avatar slot="start" class="vet-avatar">
+          {{ getInitials(vet.name) }}
+        </ion-avatar>
+        
+        <ion-label class="vet-info">
+          <h2>{{ vet.name }}</h2>
+          <p class="specialization">{{ vet.specialization }}</p>
+          <p class="contact-info">
+            <ion-icon name="call"></ion-icon>
+            {{ vet.phone }}
+            <span class="separator">•</span>
+            <ion-icon name="mail"></ion-icon>
+            {{ vet.email }}
+          </p>
+          <p class="location">
+            <ion-icon name="location"></ion-icon>
+            {{ vet.region }} • {{ vet.experience }} years experience
+          </p>
+        </ion-label>
+
+        <div slot="end" class="vet-status">
+          <ion-badge [color]="vet.status === 'active' ? 'success' : 'medium'">
+            {{ vet.status }}
+          </ion-badge>
+          <div class="assigned-count">
+            {{ vet.assignedFarmers }} assigned
+          </div>
+          <div class="rating" *ngIf="vet.rating">
+            <ion-icon name="star" color="warning"></ion-icon>
+            {{ vet.rating }}/5
+          </div>
+        </div>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="editVeterinarian(vet)">
+          <ion-icon slot="icon-only" name="create"></ion-icon>
+        </ion-item-option>
+        <ion-item-option 
+          [color]="vet.status === 'active' ? 'warning' : 'success'" 
+          (click)="toggleVeterinarianStatus(vet)">
+          <ion-icon 
+            slot="icon-only" 
+            [name]="vet.status === 'active' ? 'pause' : 'play'">
+          </ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="deleteVeterinarian(vet)">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredVeterinarians.length === 0" class="empty-state">
+      <ion-icon name="medical" class="empty-icon"></ion-icon>
+      <h3>No Veterinarians Found</h3>
+      <p *ngIf="searchTerm">
+        No veterinarians match your search criteria. Try adjusting your filters.
+      </p>
+      <p *ngIf="!searchTerm">
+        Get started by adding your first veterinarian to the system.
+      </p>
+      <ion-button (click)="openAddVeterinarianModal()" color="primary">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Add First Veterinarian
+      </ion-button>
+    </div>
+  </ion-list>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading veterinarians...</p>
+  </div>
+</ion-content>
+
+<!-- Add/Edit Veterinarian Modal -->
+<ion-modal [isOpen]="isModalOpen" (ionModalDidDismiss)="closeModal()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="closeModal()">Cancel</ion-button>
+        </ion-buttons>
+        <ion-title>{{ editingVet ? 'Edit Veterinarian' : 'Add New Veterinarian' }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="saveVeterinarian()" [strong]="true" [disabled]="!vetForm.valid">
+            {{ editingVet ? 'Update' : 'Create' }}
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="vetForm">
+        <ion-list>
+          <!-- Personal Information -->
+          <ion-list-header>
+            <ion-label>Personal Information</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-label position="stacked">Full Name *</ion-label>
+            <ion-input 
+              formControlName="name" 
+              type="text" 
+              placeholder="Enter full name">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Email Address *</ion-label>
+            <ion-input 
+              formControlName="email" 
+              type="email" 
+              placeholder="Enter email address">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Phone Number *</ion-label>
+            <ion-input 
+              formControlName="phone" 
+              type="tel" 
+              placeholder="Enter phone number">
+            </ion-input>
+          </ion-item>
+
+          <!-- Professional Information -->
+          <ion-list-header>
+            <ion-label>Professional Information</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-label position="stacked">Specialization *</ion-label>
+            <ion-select formControlName="specialization" placeholder="Select specialization">
+              <ion-select-option value="Large Animal">Large Animal</ion-select-option>
+              <ion-select-option value="Small Animal">Small Animal</ion-select-option>
+              <ion-select-option value="Poultry">Poultry</ion-select-option>
+              <ion-select-option value="Equine">Equine</ion-select-option>
+              <ion-select-option value="Mixed Practice">Mixed Practice</ion-select-option>
+              <ion-select-option value="Surgery">Surgery</ion-select-option>
+              <ion-select-option value="Reproduction">Reproduction</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">License Number *</ion-label>
+            <ion-input 
+              formControlName="licenseNumber" 
+              type="text" 
+              placeholder="Enter license number">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Years of Experience *</ion-label>
+            <ion-input 
+              formControlName="experience" 
+              type="number" 
+              min="0" 
+              placeholder="Enter years of experience">
+            </ion-input>
+          </ion-item>
+
+          <!-- Location Information -->
+          <ion-list-header>
+            <ion-label>Location Information</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-label position="stacked">Region/District *</ion-label>
+            <ion-select formControlName="region" placeholder="Select region">
+              <ion-select-option value="Maseru">Maseru</ion-select-option>
+              <ion-select-option value="Leribe">Leribe</ion-select-option>
+              <ion-select-option value="Berea">Berea</ion-select-option>
+              <ion-select-option value="Mafeteng">Mafeteng</ion-select-option>
+              <ion-select-option value="Mohale's Hoek">Mohale's Hoek</ion-select-option>
+              <ion-select-option value="Quthing">Quthing</ion-select-option>
+              <ion-select-option value="Qacha's Nek">Qacha's Nek</ion-select-option>
+              <ion-select-option value="Mokhotlong">Mokhotlong</ion-select-option>
+              <ion-select-option value="Butha-Buthe">Butha-Buthe</ion-select-option>
+              <ion-select-option value="Thaba-Tseka">Thaba-Tseka</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Clinic Address *</ion-label>
+            <ion-textarea 
+              formControlName="address" 
+              rows="3" 
+              placeholder="Enter complete clinic address">
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Additional Information -->
+          <ion-list-header>
+            <ion-label>Additional Information</ion-label>
+          </ion-list-header>
+
+          <ion-item>
+            <ion-label position="stacked">Emergency Contact</ion-label>
+            <ion-input 
+              formControlName="emergencyContact" 
+              type="tel" 
+              placeholder="Emergency contact number">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Qualifications</ion-label>
+            <ion-textarea 
+              formControlName="qualifications" 
+              rows="2" 
+              placeholder="List qualifications (comma separated)">
+            </ion-textarea>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Status</ion-label>
+            <ion-select formControlName="status" placeholder="Select status">
+              <ion-select-option value="active">Active</ion-select-option>
+              <ion-select-option value="inactive">Inactive</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Form Validation Messages -->
+          <div *ngIf="vetForm.invalid && vetForm.touched" class="validation-errors">
+            <ion-text color="danger">
+              <small>Please fill in all required fields correctly.</small>
+            </ion-text>
+          </div>
+        </ion-list>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

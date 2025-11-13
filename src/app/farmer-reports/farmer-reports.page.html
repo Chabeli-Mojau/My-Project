@@ -1,0 +1,151 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Farm Reports</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshReports()" [disabled]="isLoading">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Farm Reports</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Search and Filters -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Find Reports</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-searchbar 
+        placeholder="Search reports..." 
+        (ionInput)="onSearchChange($event)"
+        [debounce]="300">
+      </ion-searchbar>
+      
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Report Type</ion-label>
+              <ion-select 
+                [(ngModel)]="selectedType" 
+                (ionChange)="onTypeChange($event)"
+                interface="popover">
+                <ion-select-option *ngFor="let type of reportTypes" [value]="type.value">
+                  {{ type.label }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Sort By</ion-label>
+              <ion-select 
+                [(ngModel)]="sortBy" 
+                (ionChange)="onSortChange($event)"
+                interface="popover">
+                <ion-select-option value="newest">Newest First</ion-select-option>
+                <ion-select-option value="oldest">Oldest First</ion-select-option>
+                <ion-select-option value="title">Title (A-Z)</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Loading reports...</p>
+  </div>
+
+  <!-- Reports List -->
+  <div *ngIf="!isLoading">
+    <!-- No Reports Message -->
+    <ion-card *ngIf="filteredReports.length === 0" class="ion-text-center">
+      <ion-card-content>
+        <ion-icon name="document-text-outline" size="large" color="medium"></ion-icon>
+        <h3>No Reports Available</h3>
+        <p>There are no reports available for you at the moment.</p>
+        <ion-button (click)="refreshReports()" fill="outline">
+          <ion-icon slot="start" name="refresh"></ion-icon>
+          Refresh
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Reports Grid -->
+    <ion-grid *ngIf="filteredReports.length > 0">
+      <ion-row>
+        <ion-col size="12" size-md="6" size-lg="4" *ngFor="let report of filteredReports">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title class="ion-text-wrap">{{ report.title }}</ion-card-title>
+              <ion-card-subtitle>
+                <ion-badge [color]="getReportColor(report.type)">
+                  <ion-icon [name]="getReportIcon(report.type)" slot="start"></ion-icon>
+                  {{ getReportTypeLabel(report.type) }}
+                </ion-badge>
+              </ion-card-subtitle>
+            </ion-card-header>
+            
+            <ion-card-content>
+              <p class="ion-text-wrap">{{ report.description }}</p>
+              
+              <ion-list lines="none">
+                <ion-item>
+                  <ion-icon name="calendar" slot="start"></ion-icon>
+                  <ion-label>Generated</ion-label>
+                  <ion-note slot="end">{{ formatDate(report.generatedDate) }}</ion-note>
+                </ion-item>
+                
+                <ion-item>
+                  <ion-icon name="person" slot="start"></ion-icon>
+                  <ion-label>By</ion-label>
+                  <ion-note slot="end">{{ report.adminName || 'Administrator' }}</ion-note>
+                </ion-item>
+                
+                <ion-item>
+                  <ion-icon name="stats-chart" slot="start"></ion-icon>
+                  <ion-label>Records</ion-label>
+                  <ion-note slot="end">{{ report.recordCount }}</ion-note>
+                </ion-item>
+                
+                <ion-item>
+                  <ion-icon name="document" slot="start"></ion-icon>
+                  <ion-label>Format</ion-label>
+                  <ion-note slot="end">{{ report.format.toUpperCase() }}</ion-note>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+            
+            <ion-footer>
+              <ion-toolbar>
+                <ion-buttons slot="start">
+                  <ion-button fill="clear" color="primary" (click)="viewReport(report)">
+                    <ion-icon name="eye" slot="start"></ion-icon>
+                    View
+                  </ion-button>
+                </ion-buttons>
+                <ion-buttons slot="end">
+                  <ion-button fill="solid" color="primary" (click)="downloadReport(report)">
+                    <ion-icon name="download" slot="start"></ion-icon>
+                    Download
+                  </ion-button>
+                </ion-buttons>
+              </ion-toolbar>
+            </ion-footer>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

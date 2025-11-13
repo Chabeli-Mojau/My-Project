@@ -1,0 +1,146 @@
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-text {
+    h2 {
+      margin: 0;
+      font-size: 1.8em;
+      font-weight: bold;
+    }
+    
+    p {
+      margin: 4px 0 0 0;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.badge-margin {
+  margin-right: 4px;
+  margin-bottom: 4px;
+}
+
+// Log level colors in details
+.log-level-info {
+  color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+.log-level-warning {
+  color: var(--ion-color-warning);
+  font-weight: bold;
+}
+
+.log-level-error,
+.log-level-critical {
+  color: var(--ion-color-danger);
+  font-weight: bold;
+}
+
+// Log status colors in details
+.log-status-success {
+  color: var(--ion-color-success);
+  font-weight: bold;
+}
+
+.log-status-failed {
+  color: var(--ion-color-danger);
+  font-weight: bold;
+}
+
+.log-status-pending {
+  color: var(--ion-color-warning);
+  font-weight: bold;
+}
+
+// Log details alert styling
+.log-details-alert {
+  .alert-wrapper {
+    max-width: 90vw;
+    max-height: 80vh;
+  }
+}
+
+.log-details {
+  text-align: left;
+  
+  p {
+    margin-bottom: 8px;
+    
+    strong {
+      color: var(--ion-color-dark);
+    }
+  }
+  
+  h4 {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    color: var(--ion-color-dark);
+  }
+  
+  pre {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .stat-item {
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .badge-margin {
+    display: block;
+    margin-right: 0;
+    margin-bottom: 2px;
+  }
+}
+
+// List item styling
+ion-item-sliding {
+  margin-bottom: 1px;
+  
+  ion-item {
+    --padding-start: 8px;
+    --inner-padding-end: 8px;
+    
+    ion-avatar {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ion-color-light);
+      
+      ion-icon {
+        font-size: 20px;
+      }
+    }
+  }
+}
+
+// Empty state styling
+ion-item .ion-text-center {
+  padding: 40px 0;
+  
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  h3 {
+    margin: 0 0 8px 0;
+    color: var(--ion-color-medium);
+  }
+  
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+  }
+}

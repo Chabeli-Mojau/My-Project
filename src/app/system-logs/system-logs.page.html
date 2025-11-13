@@ -1,0 +1,303 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+      <ion-back-button defaultHref="/admin-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>System Logs</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshLogs()" [disabled]="isRefreshing">
+        <ion-icon slot="icon-only" [name]="isRefreshing ? 'refresh-circle' : 'refresh'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshLogs($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Statistics Cards -->
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="primary">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="document-text" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ logStats.total.toLocaleString() }}</h2>
+                <p>Total Logs</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="success">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="today" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ logStats.today.toLocaleString() }}</h2>
+                <p>Today's Logs</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="danger">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="warning" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ logStats.errors }}</h2>
+                <p>Errors</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+      <ion-col size="12" size-sm="6" size-md="3">
+        <ion-card color="warning">
+          <ion-card-content>
+            <div class="stat-item">
+              <ion-icon name="alert-circle" size="large"></ion-icon>
+              <div class="stat-text">
+                <h2>{{ logStats.warnings }}</h2>
+                <p>Warnings</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Action Bar -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Log Management</ion-card-title>
+      <ion-card-subtitle>Monitor and manage system activities</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-button expand="block" color="primary" (click)="exportLogs()" [disabled]="isExporting || filteredLogs.length === 0">
+              <ion-icon name="download" slot="start"></ion-icon>
+              {{ isExporting ? 'Exporting...' : 'Export Logs' }}
+            </ion-button>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-button expand="block" color="danger" fill="outline" (click)="clearAllLogs()" [disabled]="systemLogs.length === 0">
+              <ion-icon name="trash" slot="start"></ion-icon>
+              Clear All Logs
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Filters -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Filters</ion-card-title>
+      <ion-button fill="clear" slot="end" (click)="clearFilters()">
+        <ion-icon name="close-circle" slot="start"></ion-icon>
+        Clear Filters
+      </ion-button>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-searchbar
+              placeholder="Search logs..."
+              [(ngModel)]="searchTerm"
+              (ionInput)="onSearchChange($event)"
+              debounce="300">
+            </ion-searchbar>
+          </ion-col>
+          <ion-col size="12" size-md="6" size-lg="2">
+            <ion-select
+              label="Log Level"
+              [(ngModel)]="levelFilter"
+              (ionChange)="onLevelFilterChange($event)">
+              <ion-select-option value="all">All Levels</ion-select-option>
+              <ion-select-option value="info">Info</ion-select-option>
+              <ion-select-option value="warning">Warning</ion-select-option>
+              <ion-select-option value="error">Error</ion-select-option>
+              <ion-select-option value="critical">Critical</ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="6" size-lg="2">
+            <ion-select
+              label="Module"
+              [(ngModel)]="moduleFilter"
+              (ionChange)="onModuleFilterChange($event)">
+              <ion-select-option value="all">All Modules</ion-select-option>
+              <ion-select-option *ngFor="let module of modules" [value]="module">
+                {{ module | titlecase }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="6" size-lg="2">
+            <ion-select
+              label="Status"
+              [(ngModel)]="statusFilter"
+              (ionChange)="onStatusFilterChange($event)">
+              <ion-select-option value="all">All Status</ion-select-option>
+              <ion-select-option value="success">Success</ion-select-option>
+              <ion-select-option value="failed">Failed</ion-select-option>
+              <ion-select-option value="pending">Pending</ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col size="12" size-md="6" size-lg="3">
+            <ion-select
+              label="Date Range"
+              [(ngModel)]="dateRange"
+              (ionChange)="onDateRangeChange($event)">
+              <ion-select-option value="all">All Time</ion-select-option>
+              <ion-select-option value="today">Today</ion-select-option>
+              <ion-select-option value="yesterday">Yesterday</ion-select-option>
+              <ion-select-option value="week">Last 7 Days</ion-select-option>
+              <ion-select-option value="month">Last 30 Days</ion-select-option>
+              <ion-select-option value="custom">Custom Range</ion-select-option>
+            </ion-select>
+          </ion-col>
+        </ion-row>
+
+        <!-- Custom Date Range -->
+        <ion-row *ngIf="dateRange === 'custom'">
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">Start Date</ion-label>
+              <ion-input
+                type="date"
+                [(ngModel)]="customStartDate"
+                (ionChange)="onCustomDateChange()">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label position="stacked">End Date</ion-label>
+              <ion-input
+                type="date"
+                [(ngModel)]="customEndDate"
+                (ionChange)="onCustomDateChange()">
+              </ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Logs List -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        System Logs ({{ filteredLogs.length }})
+        <ion-badge color="primary" *ngIf="filteredLogs.length !== systemLogs.length">
+          Filtered
+        </ion-badge>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item-sliding *ngFor="let log of filteredLogs; trackBy: trackByLog">
+          <ion-item (click)="viewLogDetails(log)">
+            <ion-avatar slot="start">
+              <ion-icon 
+                [name]="getLevelIcon(log.level)" 
+                [color]="getLevelColor(log.level)">
+              </ion-icon>
+            </ion-avatar>
+            <ion-label>
+              <h2>{{ log.description }}</h2>
+              <p>
+                <ion-badge [color]="getLevelColor(log.level)" class="badge-margin">
+                  {{ log.level | uppercase }}
+                </ion-badge>
+                <ion-badge [color]="getStatusColor(log.status)" class="badge-margin">
+                  {{ log.status | uppercase }}
+                </ion-badge>
+                <ion-badge color="medium" class="badge-margin">
+                  {{ log.module }}
+                </ion-badge>
+              </p>
+              <ion-text color="medium">
+                <small>
+                  {{ log.timestamp | date:'medium' }} • 
+                  {{ log.userEmail || 'System' }} •
+                  {{ formatDuration(log.duration) }}
+                </small>
+              </ion-text>
+            </ion-label>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option color="primary" (click)="viewLogDetails(log)">
+              <ion-icon name="eye" slot="icon-only"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="tertiary" (click)="exportSingleLog(log)">
+              <ion-icon name="download" slot="icon-only"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="deleteLog(log)">
+              <ion-icon name="trash" slot="icon-only"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+
+        <!-- Empty State -->
+        <ion-item *ngIf="filteredLogs.length === 0 && !isLoading">
+          <ion-label class="ion-text-center">
+            <ion-icon name="document-text" size="large" color="medium"></ion-icon>
+            <h3>No logs found</h3>
+            <p *ngIf="systemLogs.length === 0">No system logs available</p>
+            <p *ngIf="systemLogs.length > 0">Try adjusting your filters</p>
+          </ion-label>
+        </ion-item>
+
+        <!-- Loading State -->
+        <ion-item *ngIf="isLoading && filteredLogs.length === 0">
+          <ion-label class="ion-text-center">
+            <ion-spinner></ion-spinner>
+            <p>Loading system logs...</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- Load More Button -->
+      <div class="ion-text-center" *ngIf="hasMoreData && filteredLogs.length > 0">
+        <ion-button 
+          fill="clear" 
+          (click)="loadMoreLogs()" 
+          [disabled]="isLoading">
+          <ion-icon name="chevron-down" slot="start"></ion-icon>
+          {{ isLoading ? 'Loading...' : 'Load More' }}
+        </ion-button>
+      </div>
+
+      <!-- No More Data -->
+      <div class="ion-text-center" *ngIf="!hasMoreData && filteredLogs.length > 0">
+        <ion-text color="medium">
+          <small>No more logs to load</small>
+        </ion-text>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Infinite Scroll -->
+  <ion-infinite-scroll (ionInfinite)="loadMoreLogs($event)">
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Loading more logs...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

@@ -1,0 +1,58 @@
+.farmer-reports-page {
+  .report-details {
+    p {
+      margin-bottom: 8px;
+    }
+  }
+  
+  .report-preview {
+    margin-top: 16px;
+    
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 12px;
+    }
+  }
+  
+  ion-card {
+    margin: 16px 0;
+    
+    ion-card-title {
+      font-size: 1.1em;
+      font-weight: 600;
+    }
+    
+    ion-badge {
+      margin-top: 8px;
+    }
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    
+    ion-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--ion-color-medium);
+    }
+    
+    p {
+      margin: 0 0 20px 0;
+      color: var(--ion-color-medium-shade);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .farmer-reports-page {
+    ion-card {
+      margin: 8px 0;
+    }
+  }
+}

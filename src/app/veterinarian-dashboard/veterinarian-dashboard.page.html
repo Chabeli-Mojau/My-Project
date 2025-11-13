@@ -1,0 +1,308 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Veterinarian Dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+      <ion-button (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-menu side="start" contentId="main-content">
+  <ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>Vet Menu</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content>
+    <ion-list>
+      <ion-item (click)="selectMenu('dashboard')" [class.selected]="selectedMenu === 'dashboard'">
+        <ion-icon name="pie-chart" slot="start"></ion-icon>
+        <ion-label>Dashboard</ion-label>
+      </ion-item>
+      <ion-item (click)="selectMenu('appointments')" [class.selected]="selectedMenu === 'appointments'">
+        <ion-icon name="calendar" slot="start"></ion-icon>
+        <ion-label>Appointments</ion-label>
+      </ion-item>
+      <ion-item (click)="selectMenu('health-records')" [class.selected]="selectedMenu === 'health-records'">
+        <ion-icon name="document" slot="start"></ion-icon>
+        <ion-label>Health Records</ion-label>
+      </ion-item>
+      <ion-item (click)="selectMenu('farmers')" [class.selected]="selectedMenu === 'farmers'">
+        <ion-icon name="people" slot="start"></ion-icon>
+        <ion-label>Farmers</ion-label>
+      </ion-item>
+    </ion-list>
+  </ion-content>
+</ion-menu>
+
+<ion-content id="main-content">
+  <!-- Dashboard View -->
+  <div *ngIf="selectedMenu === 'dashboard'">
+    <!-- Stats Cards -->
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-sm="6" size-md="3" *ngFor="let stat of stats">
+          <ion-card>
+            <ion-card-content>
+              <div class="stat-card">
+                <ion-icon [name]="stat.icon" color="primary" class="stat-icon"></ion-icon>
+                <div class="stat-content">
+                  <h2>{{stat.value}}</h2>
+                  <p>{{stat.label}}</p>
+                  <span class="trend" [class.positive]="stat.trend.startsWith('+')">
+                    {{stat.trend}}
+                  </span>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Quick Actions -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Quick Actions</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6" size-sm="3" *ngFor="let action of quickActions">
+              <ion-button 
+                expand="block" 
+                [color]="action.color" 
+                (click)="performAction(action.action)"
+                class="quick-action-btn">
+                <ion-icon [name]="action.icon" slot="start"></ion-icon>
+                {{action.label}}
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Charts -->
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-lg="6">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Appointments Overview</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="chart-container">
+                <canvas #appointmentsChart></canvas>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+        <ion-col size="12" size-lg="6">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Cases by Animal Type</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="chart-container">
+                <canvas #animalTypesChart></canvas>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Recent Activities -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Recent Activities</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let activity of recentActivities">
+            <ion-icon [name]="activity.icon" slot="start" [color]="getActivityColor(activity.type)"></ion-icon>
+            <ion-label>
+              <h3>{{activity.title}}</h3>
+              <p>{{activity.description}}</p>
+            </ion-label>
+            <ion-note slot="end">{{activity.time}}</ion-note>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Appointments View -->
+  <div *ngIf="selectedMenu === 'appointments'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Appointment Management</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Tabs -->
+        <ion-segment (ionChange)="onAppointmentTabChange($event)" value="upcoming">
+          <ion-segment-button value="today">
+            <ion-label>Today</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="upcoming">
+            <ion-label>Upcoming</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="completed">
+            <ion-label>Completed</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="all">
+            <ion-label>All</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        <!-- Status Filter -->
+        <ion-item>
+          <ion-label>Filter by Status:</ion-label>
+          <ion-select (ionChange)="onStatusFilterChange($event)" value="all">
+            <ion-select-option value="all">All Status</ion-select-option>
+            <ion-select-option value="pending">Pending</ion-select-option>
+            <ion-select-option value="confirmed">Confirmed</ion-select-option>
+            <ion-select-option value="in-progress">In Progress</ion-select-option>
+            <ion-select-option value="completed">Completed</ion-select-option>
+            <ion-select-option value="cancelled">Cancelled</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Appointments List -->
+        <ion-list>
+          <ion-item *ngFor="let appointment of filteredAppointments" 
+                   (click)="viewAppointmentDetails(appointment)"
+                   [class.emergency]="appointment.urgency === 'emergency'">
+            <ion-icon [name]="getAppointmentIcon(appointment.urgency)" 
+                     [color]="getUrgencyColor(appointment.urgency)" 
+                     slot="start"></ion-icon>
+            <ion-label>
+              <h3>{{appointment.farmerName}} - {{appointment.animalType}}</h3>
+              <p>{{appointment.symptoms}}</p>
+              <p>Date: {{appointment.appointmentDate | date:'medium'}}</p>
+            </ion-label>
+            <ion-badge [color]="getStatusColor(appointment.status)" slot="end">
+              {{appointment.status}}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="filteredAppointments.length === 0" class="empty-state">
+          <ion-icon name="calendar" size="large"></ion-icon>
+          <p>No appointments found</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Health Records View -->
+  <div *ngIf="selectedMenu === 'health-records'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Health Records</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Search and Filters -->
+        <ion-item>
+          <ion-label position="stacked">Search Records</ion-label>
+          <ion-input 
+            [(ngModel)]="healthRecordsSearchTerm" 
+            placeholder="Search by animal, diagnosis, or treatment..."
+            (ionInput)="filterHealthRecords()">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label>Filter by Type:</ion-label>
+          <ion-select [(ngModel)]="healthRecordsTypeFilter" (ionChange)="filterHealthRecords()">
+            <ion-select-option value="all">All Types</ion-select-option>
+            <ion-select-option value="vaccination">Vaccination</ion-select-option>
+            <ion-select-option value="treatment">Treatment</ion-select-option>
+            <ion-select-option value="checkup">Check-up</ion-select-option>
+            <ion-select-option value="surgery">Surgery</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <!-- Health Records List -->
+        <ion-list>
+          <ion-item *ngFor="let record of filteredHealthRecords" 
+                   (click)="viewHealthRecordDetails(record)"
+                   [class.emergency]="record.followUpRequired">
+            <ion-icon [name]="getHealthRecordIcon(record)" 
+                     [color]="getHealthRecordColor(record)" 
+                     slot="start"></ion-icon>
+            <ion-label>
+              <h3>{{record.animalType || 'Animal'}} - {{record.diagnosis || 'No diagnosis'}}</h3>
+              <p>{{record.treatment || 'No treatment details'}}</p>
+              <p>Date: {{formatDate(record.date)}}</p>
+              <p *ngIf="record.followUpRequired" class="follow-up">Follow-up required</p>
+            </ion-label>
+            <ion-badge [color]="record.followUpRequired ? 'warning' : 'success'" slot="end">
+              {{record.followUpRequired ? 'Follow-up' : 'Complete'}}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="filteredHealthRecords.length === 0" class="empty-state">
+          <ion-icon name="document" size="large"></ion-icon>
+          <p>No health records found</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Farmers View -->
+  <div *ngIf="selectedMenu === 'farmers'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>My Farmers</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Search -->
+        <ion-item>
+          <ion-label position="stacked">Search Farmers</ion-label>
+          <ion-input 
+            [(ngModel)]="farmersSearchTerm" 
+            placeholder="Search by name, email, or location..."
+            (ionInput)="filterFarmers()">
+          </ion-input>
+        </ion-item>
+
+        <!-- Farmers List -->
+        <ion-list>
+          <ion-item *ngFor="let farmer of filteredFarmers" 
+                   (click)="viewFarmerDetails(farmer)">
+            <ion-avatar slot="start">
+              <ion-icon name="person" size="large"></ion-icon>
+            </ion-avatar>
+            <ion-label>
+              <h3>{{farmer.name || farmer.displayName || 'Farmer'}}</h3>
+              <p>{{farmer.email}}</p>
+              <p *ngIf="farmer.location">{{farmer.location}}</p>
+              <p *ngIf="farmer.livestockCount !== undefined">
+                Livestock: {{farmer.livestockCount}} animals
+              </p>
+            </ion-label>
+            <ion-badge [color]="farmer.status === 'active' ? 'success' : 'medium'" slot="end">
+              {{farmer.status || 'active'}}
+            </ion-badge>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="filteredFarmers.length === 0" class="empty-state">
+          <ion-icon name="people" size="large"></ion-icon>
+          <p>No farmers found</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

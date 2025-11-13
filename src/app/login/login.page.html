@@ -1,0 +1,114 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Login</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="container">
+    <div class="login-card">
+      <ion-card>
+        <ion-card-header>
+          <div class="logo-section">
+            <ion-icon name="paw" class="logo"></ion-icon>
+          </div>
+          <ion-card-title>Welcome Back</ion-card-title>
+          <ion-card-subtitle>Sign in to your livestock management account</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <form [formGroup]="loginForm" (ngSubmit)="login()">
+            
+            <!-- Email Field -->
+            <ion-item [class.error]="email?.invalid && email?.touched">
+              <ion-label position="stacked">
+                Email Address *
+                <span *ngIf="email?.invalid && email?.touched" class="error-text">
+                  - {{ getErrorMessage('email') }}
+                </span>
+              </ion-label>
+              <ion-input 
+                formControlName="email" 
+                type="email" 
+                placeholder="Enter your email"
+                [clearInput]="true">
+              </ion-input>
+            </ion-item>
+
+            <!-- Password Field -->
+            <ion-item [class.error]="password?.invalid && password?.touched">
+              <ion-label position="stacked">
+                Password *
+                <span *ngIf="password?.invalid && password?.touched" class="error-text">
+                  - {{ getErrorMessage('password') }}
+                </span>
+              </ion-label>
+              <ion-input 
+                formControlName="password" 
+                [type]="passwordFieldType" 
+                placeholder="Enter your password">
+              </ion-input>
+              <ion-button fill="clear" slot="end" (click)="togglePasswordVisibility()">
+                <ion-icon [name]="passwordFieldType === 'password' ? 'eye-off' : 'eye'"></ion-icon>
+              </ion-button>
+            </ion-item>
+
+            <!-- Forgot Password -->
+            <div class="forgot-password">
+              <a (click)="toggleForgotPassword()" class="link">
+                Forgot your password?
+              </a>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div *ngIf="showForgotPassword" class="forgot-password-form">
+              <ion-item>
+                <ion-label position="stacked">Enter your email to reset password</ion-label>
+                <ion-input 
+                  formControlName="email" 
+                  type="email" 
+                  placeholder="Your email address">
+                </ion-input>
+              </ion-item>
+              <div class="forgot-password-actions">
+                <ion-button 
+                  type="button" 
+                  fill="outline" 
+                  size="small"
+                  (click)="resetPassword()"
+                  [disabled]="email?.invalid">
+                  Send Reset Link
+                </ion-button>
+                <ion-button 
+                  type="button" 
+                  fill="clear" 
+                  size="small"
+                  (click)="toggleForgotPassword()">
+                  Cancel
+                </ion-button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <ion-button 
+              type="submit" 
+              expand="block" 
+              [disabled]="loginForm.invalid || isLoading"
+              class="submit-button">
+              <ion-spinner *ngIf="isLoading" slot="start"></ion-spinner>
+              {{ isLoading ? 'Signing In...' : 'Sign In' }}
+            </ion-button>
+
+            <!-- Register Link -->
+            <div class="register-link">
+              <p>Don't have an account? 
+                <a (click)="goToRegister()" class="link">Create Account</a>
+              </p>
+            </div>
+
+          </form>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

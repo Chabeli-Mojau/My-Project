@@ -1,0 +1,271 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Veterinarian Appointments</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()" [disabled]="isLoading">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Veterinarian Appointments</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Segment Control -->
+  <ion-segment [(ngModel)]="activeSegment" value="book">
+    <ion-segment-button value="book">
+      <ion-label>Book Appointment</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="upcoming">
+      <ion-label>Upcoming</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="history">
+      <ion-label>History</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Book Appointment Section -->
+  <div *ngIf="activeSegment === 'book'">
+    <!-- Available Veterinarians -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Select Veterinarian</ion-card-title>
+        <ion-card-subtitle>Choose from available veterinarians</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div *ngIf="isLoading" class="ion-text-center ion-padding">
+          <ion-spinner></ion-spinner>
+          <p>Loading veterinarians...</p>
+        </div>
+
+        <ion-list *ngIf="!isLoading">
+          <ion-item 
+            *ngFor="let vet of veterinarians" 
+            [button]="true" 
+            (click)="onVetSelect(vet)"
+            [color]="selectedVet?.id === vet.id ? 'primary' : ''">
+            <ion-avatar slot="start">
+              <ion-icon name="person" size="large"></ion-icon>
+            </ion-avatar>
+            <ion-label>
+              <h3>{{ vet.name }}</h3>
+              <p>{{ getVetSpecialization(vet) }}</p>
+              <p>
+                <ion-badge color="success" *ngIf="isVetAvailable(vet)">Available</ion-badge>
+                <ion-badge color="medium" *ngIf="!isVetAvailable(vet)">Unavailable</ion-badge>
+                <ion-badge color="warning">{{ vet.experience || 0 }} years</ion-badge>
+              </p>
+            </ion-label>
+            <ion-button fill="clear" slot="end" (click)="viewVetDetails(vet); $event.stopPropagation()">
+              <ion-icon name="information-circle"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="!isLoading && veterinarians.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="medical" size="large" color="medium"></ion-icon>
+          <h3>No Veterinarians Available</h3>
+          <p>Please check back later for available veterinarians.</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Appointment Form -->
+    <ion-card *ngIf="selectedVet">
+      <ion-card-header>
+        <ion-card-title>Book with {{ selectedVet.name }}</ion-card-title>
+        <ion-card-subtitle>{{ getVetSpecialization(selectedVet) }}</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-list>
+          <!-- Appointment Date -->
+          <ion-item>
+            <ion-label position="stacked">Appointment Date</ion-label>
+            <ion-datetime 
+              [(ngModel)]="appointmentDate" 
+              (ionChange)="onDateChange()"
+              presentation="date" 
+              [min]="today"
+              placeholder="Select date">
+            </ion-datetime>
+          </ion-item>
+
+          <!-- Appointment Time -->
+          <ion-item *ngIf="appointmentDate && availableTimeSlots.length > 0">
+            <ion-label position="stacked">Appointment Time</ion-label>
+            <ion-select [(ngModel)]="appointmentTime" interface="action-sheet" placeholder="Select time">
+              <ion-select-option *ngFor="let slot of availableTimeSlots" [value]="slot.time" [disabled]="!slot.available">
+                {{ slot.display }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Appointment Type -->
+          <ion-item>
+            <ion-label position="stacked">Appointment Type</ion-label>
+            <ion-select [(ngModel)]="appointmentType" interface="action-sheet">
+              <ion-select-option *ngFor="let type of appointmentTypes" [value]="type.value">
+                <ion-icon [name]="type.icon" slot="start"></ion-icon>
+                {{ type.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Livestock Type -->
+          <ion-item>
+            <ion-label position="stacked">Livestock Type</ion-label>
+            <ion-select [(ngModel)]="livestockType" interface="action-sheet">
+              <ion-select-option *ngFor="let type of livestockTypes" [value]="type.value">
+                {{ type.label }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Animal Count -->
+          <ion-item>
+            <ion-label position="stacked">Number of Animals</ion-label>
+            <ion-input 
+              [(ngModel)]="animalCount" 
+              type="number" 
+              min="1" 
+              max="100"
+              placeholder="Enter number of animals">
+            </ion-input>
+          </ion-item>
+
+          <!-- Phone Number -->
+          <ion-item>
+            <ion-label position="stacked">Your Phone Number</ion-label>
+            <ion-input 
+              [(ngModel)]="farmerPhone" 
+              type="tel" 
+              placeholder="Enter phone number for contact">
+            </ion-input>
+          </ion-item>
+
+          <!-- Urgency -->
+          <ion-item>
+            <ion-label position="stacked">Urgency Level</ion-label>
+            <ion-segment [(ngModel)]="urgency">
+              <ion-segment-button *ngFor="let level of urgencyLevels" [value]="level.value">
+                <ion-label [color]="level.color">{{ level.label }}</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+          </ion-item>
+
+          <!-- Symptoms/Reason -->
+          <ion-item>
+            <ion-label position="stacked">Symptoms / Reason for Visit</ion-label>
+            <ion-textarea 
+              [(ngModel)]="symptoms" 
+              rows="4" 
+              placeholder="Describe the symptoms or reason for appointment..."
+              autoGrow="true">
+            </ion-textarea>
+          </ion-item>
+        </ion-list>
+
+        <ion-button 
+          expand="block" 
+          (click)="bookAppointment()" 
+          [disabled]="isBooking"
+          class="ion-margin-top">
+          <ion-spinner *ngIf="isBooking"></ion-spinner>
+          Book Appointment
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Upcoming Appointments -->
+  <div *ngIf="activeSegment === 'upcoming'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Upcoming Appointments</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div *ngIf="upcomingAppointments.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="calendar" size="large" color="medium"></ion-icon>
+          <h3>No Upcoming Appointments</h3>
+          <p>You don't have any upcoming appointments.</p>
+          <ion-button (click)="activeSegment = 'book'" fill="outline">
+            Book Appointment
+          </ion-button>
+        </div>
+
+        <ion-list *ngIf="upcomingAppointments.length > 0">
+          <ion-item-sliding *ngFor="let appointment of upcomingAppointments">
+            <ion-item>
+              <ion-avatar slot="start">
+                <ion-icon [name]="getAppointmentTypeIcon(appointment.type)" size="large"></ion-icon>
+              </ion-avatar>
+              <ion-label>
+                <h3>{{ appointment.vetName }}</h3>
+                <p>{{ formatAppointmentDate(appointment.appointmentDate) }}</p>
+                <p>
+                  <ion-badge [color]="getAppointmentStatusColor(appointment.status)">
+                    {{ appointment.status }}
+                  </ion-badge>
+                  <ion-badge color="primary">{{ appointment.type }}</ion-badge>
+                </p>
+                <p *ngIf="getDaysUntilAppointment(appointment.appointmentDate)">
+                  <ion-badge color="warning">{{ getDaysUntilAppointment(appointment.appointmentDate) }}</ion-badge>
+                </p>
+              </ion-label>
+            </ion-item>
+
+            <ion-item-options side="end">
+              <ion-item-option color="danger" (click)="cancelAppointment(appointment)">
+                <ion-icon slot="icon-only" name="close-circle"></ion-icon>
+                Cancel
+              </ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Appointment History -->
+  <div *ngIf="activeSegment === 'history'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Appointment History</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div *ngIf="pastAppointments.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="time" size="large" color="medium"></ion-icon>
+          <h3>No Past Appointments</h3>
+          <p>Your appointment history will appear here.</p>
+        </div>
+
+        <ion-list *ngIf="pastAppointments.length > 0">
+          <ion-item *ngFor="let appointment of pastAppointments">
+            <ion-avatar slot="start">
+              <ion-icon [name]="getAppointmentTypeIcon(appointment.type)" size="large"></ion-icon>
+            </ion-avatar>
+            <ion-label>
+              <h3>{{ appointment.vetName }}</h3>
+              <p>{{ formatAppointmentDate(appointment.appointmentDate) }}</p>
+              <p>
+                <ion-badge [color]="getAppointmentStatusColor(appointment.status)">
+                  {{ appointment.status }}
+                </ion-badge>
+                <ion-badge color="medium">{{ appointment.type }}</ion-badge>
+              </p>
+              <p *ngIf="appointment.vetNotes" class="ion-text-wrap">
+                <strong>Vet Notes:</strong> {{ appointment.vetNotes }}
+              </p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

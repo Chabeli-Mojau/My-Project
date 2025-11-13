@@ -1,0 +1,78 @@
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-icon {
+    font-size: 2.5rem;
+  }
+  
+  .stat-content {
+    flex: 1;
+    
+    h2 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+    
+    p {
+      margin: 4px 0 0 0;
+      color: var(--ion-color-medium);
+    }
+    
+    .trend {
+      font-size: 0.8rem;
+      font-weight: bold;
+      
+      &.positive {
+        color: var(--ion-color-success);
+      }
+      
+      &.negative {
+        color: var(--ion-color-danger);
+      }
+    }
+  }
+}
+
+.quick-action-btn {
+  height: 80px;
+  
+  ion-icon {
+    font-size: 1.5rem;
+  }
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--ion-color-medium);
+  
+  ion-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+}
+
+ion-item[class*="emergency"] {
+  --background: rgba(var(--ion-color-danger-rgb), 0.1);
+  border-left: 4px solid var(--ion-color-danger);
+}
+
+.selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+.follow-up {
+  color: var(--ion-color-warning);
+  font-weight: bold;
+  font-size: 0.9rem;
+}

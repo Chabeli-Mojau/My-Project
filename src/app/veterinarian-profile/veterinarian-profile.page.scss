@@ -1,0 +1,185 @@
+.profile-header {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  
+  .profile-avatar {
+    margin-right: 20px;
+    
+    .avatar-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+  }
+  
+  .profile-info {
+    flex: 1;
+    
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+    
+    .specialization {
+      margin: 0 0 8px 0;
+      color: var(--ion-color-medium);
+      font-size: 1em;
+    }
+    
+    .license {
+      margin: 0 0 12px 0;
+      color: var(--ion-color-dark);
+      font-size: 0.9em;
+    }
+  }
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  
+  .stat-icon {
+    margin-right: 16px;
+    
+    ion-icon {
+      font-size: 32px;
+      opacity: 0.8;
+    }
+  }
+  
+  .stat-content {
+    flex: 1;
+    
+    h2 {
+      margin: 0;
+      font-size: 2em;
+      font-weight: bold;
+    }
+    
+    h3 {
+      margin: 4px 0;
+      font-size: 1em;
+      font-weight: 600;
+    }
+    
+    p {
+      margin: 0;
+      font-size: 0.8em;
+      opacity: 0.7;
+    }
+  }
+}
+
+.password-requirements {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  
+  small {
+    font-size: 0.8em;
+  }
+}
+
+.day-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  margin: 2px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  font-weight: 500;
+  
+  &.available {
+    background: var(--ion-color-success);
+    color: white;
+  }
+  
+  &:not(.available) {
+    background: var(--ion-color-light);
+    color: var(--ion-color-medium);
+  }
+}
+
+.activity-meta {
+  font-size: 0.8em;
+  color: var(--ion-color-medium);
+  margin-top: 4px;
+}
+
+// Form styling
+ion-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+// Chip styling for services
+ion-chip {
+  margin: 4px;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+    
+    .profile-avatar {
+      margin-right: 0;
+      margin-bottom: 16px;
+    }
+  }
+  
+  .stat-card {
+    text-align: center;
+    flex-direction: column;
+    
+    .stat-icon {
+      margin-right: 0;
+      margin-bottom: 8px;
+    }
+  }
+}
+
+// Loading state
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  
+  ion-spinner {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+// Error state
+.error-container {
+  text-align: center;
+  padding: 40px 20px;
+  
+  ion-icon {
+    font-size: 64px;
+    color: var(--ion-color-medium);
+    margin-bottom: 16px;
+  }
+  
+  h3 {
+    color: var(--ion-color-medium);
+    margin-bottom: 8px;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 20px;
+  }
+}

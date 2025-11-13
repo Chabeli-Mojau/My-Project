@@ -1,0 +1,193 @@
+.livestock-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.center-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-icon {
+    font-size: 32px;
+    opacity: 0.8;
+  }
+  
+  .stat-info {
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+  }
+}
+
+.filters-section {
+  margin-bottom: 24px;
+}
+
+.filters-grid {
+  padding: 0;
+  
+  ion-row {
+    margin-bottom: 8px;
+  }
+}
+
+.livestock-list {
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--ion-color-medium);
+    }
+    
+    p {
+      margin: 0;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.animal-card {
+  margin-bottom: 16px;
+}
+
+.animal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  
+  .animal-info {
+    flex: 1;
+    
+    .animal-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      
+      .animal-emoji {
+        font-size: 24px;
+      }
+      
+      h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+    }
+    
+    .animal-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  }
+  
+  .animal-actions {
+    display: flex;
+    gap: 4px;
+  }
+}
+
+.status-badge {
+  text-transform: capitalize;
+}
+
+.animal-details-grid {
+  padding: 0;
+  margin-bottom: 16px;
+  
+  .detail-item {
+    margin-bottom: 8px;
+    font-size: 14px;
+    
+    strong {
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ion-color-light);
+  padding-top: 16px;
+}
+
+.animal-details {
+  p {
+    margin: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    
+    strong {
+      min-width: 120px;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .livestock-container {
+    padding: 8px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .animal-header {
+    flex-direction: column;
+    gap: 12px;
+    
+    .animal-actions {
+      align-self: flex-end;
+    }
+  }
+  
+  .quick-actions {
+    flex-direction: column;
+    
+    ion-button {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

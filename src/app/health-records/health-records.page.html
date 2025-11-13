@@ -1,0 +1,180 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/farmer-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Health Records</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshData()">
+        <ion-icon slot="icon-only" name="refresh"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Health Records</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Stats Cards -->
+  <div class="stats-container">
+    <ion-card *ngFor="let stat of healthStats" class="stat-card">
+      <ion-card-content>
+        <div class="stat-content">
+          <ion-icon [name]="stat.icon" class="stat-icon"></ion-icon>
+          <div class="stat-text">
+            <h2>{{ stat.value }}</h2>
+            <p>{{ stat.label }}</p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Quick Actions -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Quick Actions</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="quick-actions">
+        <ion-button *ngFor="let action of quickActions" 
+                   [color]="action.color" 
+                   expand="block" 
+                   fill="solid"
+                   (click)="performAction(action.action)"
+                   class="action-button">
+          <ion-icon slot="start" [name]="action.icon"></ion-icon>
+          {{ action.label }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Filters -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Filters</ion-card-title>
+      <ion-button fill="clear" size="small" (click)="clearFilters()">
+        Clear All
+      </ion-button>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12">
+            <ion-searchbar [(ngModel)]="searchTerm" 
+                          (ionInput)="filterRecords()"
+                          placeholder="Search records...">
+            </ion-searchbar>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Animal</ion-label>
+              <ion-select [(ngModel)]="selectedAnimal" (ionChange)="filterRecords()">
+                <ion-select-option value="all">All Animals</ion-select-option>
+                <ion-select-option *ngFor="let animal of livestock" [value]="animal.id">
+                  {{ animal.name }} ({{ animal.type }})
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Record Type</ion-label>
+              <ion-select [(ngModel)]="selectedRecordType" (ionChange)="filterRecords()">
+                <ion-select-option value="all">All Types</ion-select-option>
+                <ion-select-option *ngFor="let type of recordTypes" [value]="type.value">
+                  {{ type.label }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Status</ion-label>
+              <ion-select [(ngModel)]="selectedStatus" (ionChange)="filterRecords()">
+                <ion-select-option value="all">All Status</ion-select-option>
+                <ion-select-option *ngFor="let status of statusOptions" [value]="status.value">
+                  {{ status.label }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+          <ion-col size="12" size-md="6">
+            <ion-item>
+              <ion-label>Date Range</ion-label>
+              <ion-select [(ngModel)]="dateRange" (ionChange)="filterRecords()">
+                <ion-select-option value="all">All Dates</ion-select-option>
+                <ion-select-option value="today">Today</ion-select-option>
+                <ion-select-option value="week">This Week</ion-select-option>
+                <ion-select-option value="month">This Month</ion-select-option>
+                <ion-select-option value="upcoming">Upcoming</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Health Records List -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Health Records ({{ filteredRecords.length }})
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div *ngIf="filteredRecords.length === 0" class="empty-state">
+        <ion-icon name="document" class="empty-icon"></ion-icon>
+        <h3>No health records found</h3>
+        <p>Get started by adding your first health record</p>
+        <ion-button (click)="addHealthRecord()" color="primary">
+          Add Record
+        </ion-button>
+      </div>
+
+      <ion-list *ngIf="filteredRecords.length > 0">
+        <ion-item-sliding *ngFor="let record of filteredRecords">
+          <ion-item (click)="viewRecordDetails(record)" class="record-item">
+            <ion-icon [name]="getRecordTypeIcon(record.recordType)" 
+                     slot="start" 
+                     [color]="getStatusColor(record.status)">
+            </ion-icon>
+            <ion-label>
+              <h2>{{ record.animalName }} ({{ record.animalType }})</h2>
+              <p>{{ record.description }}</p>
+              <p class="record-meta">
+                <ion-badge [color]="getStatusColor(record.status)" class="status-badge">
+                  {{ getStatusLabel(record.status) }}
+                </ion-badge>
+                • {{ formatDate(record.date) }}
+                <span *ngIf="record.medication">• {{ record.medication }}</span>
+              </p>
+            </ion-label>
+            <ion-badge *ngIf="isUpcoming(record)" color="warning" slot="end">
+              Upcoming
+            </ion-badge>
+          </ion-item>
+
+          <ion-item-options side="end">
+            <ion-item-option (click)="editRecord(record)" color="primary">
+              <ion-icon slot="icon-only" name="create"></ion-icon>
+            </ion-item-option>
+            <ion-item-option (click)="deleteRecord(record)" color="danger">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

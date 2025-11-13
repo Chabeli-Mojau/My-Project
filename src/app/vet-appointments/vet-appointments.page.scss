@@ -1,0 +1,450 @@
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+  text-align: center;
+
+  ion-spinner {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+.appointments-container {
+  padding: 16px;
+}
+
+// Statistics Section
+.stats-section {
+  margin-bottom: 24px;
+
+  .stat-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+    margin: 0;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    ion-card-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+
+      .stat-content {
+        .stat-value {
+          font-size: 2rem;
+          font-weight: 700;
+          line-height: 1;
+          margin-bottom: 4px;
+        }
+
+        .stat-label {
+          font-size: 0.8rem;
+          color: var(--ion-color-medium);
+          text-transform: uppercase;
+          font-weight: 600;
+        }
+      }
+
+      .stat-icon {
+        ion-icon {
+          font-size: 2rem;
+          opacity: 0.7;
+        }
+      }
+    }
+
+    // Stat-specific colors
+    &.stat-total {
+      --background: var(--ion-color-primary);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    &.stat-pending {
+      --background: var(--ion-color-warning);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    &.stat-confirmed {
+      --background: var(--ion-color-success);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    &.stat-completed {
+      --background: var(--ion-color-primary);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    &.stat-cancelled {
+      --background: var(--ion-color-danger);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    &.stat-today {
+      --background: var(--ion-color-secondary);
+      --color: white;
+
+      .stat-icon ion-icon {
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+  }
+}
+
+// Filters Section
+.filters-card {
+  margin-bottom: 24px;
+
+  .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+
+    .results-count {
+      color: var(--ion-color-medium);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+  }
+}
+
+// Appointments List
+.appointments-list {
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+
+    .empty-content {
+      .empty-icon {
+        font-size: 4rem;
+        color: var(--ion-color-medium);
+        margin-bottom: 16px;
+        opacity: 0.5;
+      }
+
+      h3 {
+        color: var(--ion-color-medium);
+        margin-bottom: 8px;
+      }
+
+      p {
+        color: var(--ion-color-medium);
+        margin-bottom: 16px;
+      }
+    }
+  }
+}
+
+// Appointment Item
+.appointment-item {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --inner-padding-end: 0;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  border-left: 6px solid var(--ion-color-medium);
+  transition: all 0.2s ease;
+
+  &.today {
+    border-left-color: var(--ion-color-warning);
+    background: rgba(var(--ion-color-warning-rgb), 0.05);
+  }
+
+  &.upcoming {
+    border-left-color: var(--ion-color-success);
+    background: rgba(var(--ion-color-success-rgb), 0.05);
+  }
+
+  &.emergency {
+    border-left-color: var(--ion-color-danger);
+    background: rgba(var(--ion-color-danger-rgb), 0.05);
+    animation: pulse 2s infinite;
+
+    .urgency-badge {
+      animation: shake 0.5s ease-in-out infinite alternate;
+    }
+  }
+
+  .appointment-content {
+    padding: 16px 0;
+
+    // Header Section
+    .appointment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+
+      .farmer-info {
+        .farmer-name {
+          margin: 0 0 8px 0;
+          font-size: 1.2rem;
+          font-weight: 600;
+          color: var(--ion-color-dark);
+        }
+
+        .contact-info {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+
+          .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: var(--ion-color-medium);
+
+            ion-icon {
+              font-size: 0.9rem;
+            }
+          }
+        }
+      }
+
+      .status-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        .status-badge,
+        .urgency-badge {
+          font-size: 0.7rem;
+          font-weight: 600;
+          text-transform: capitalize;
+          padding: 4px 8px;
+        }
+      }
+    }
+
+    // Appointment Details
+    .appointment-details {
+      .detail-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 12px;
+
+        .detail-item {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 0.9rem;
+          color: var(--ion-color-dark);
+
+          ion-icon {
+            font-size: 1rem;
+            color: var(--ion-color-medium);
+            min-width: 16px;
+          }
+
+          strong {
+            color: var(--ion-color-dark);
+          }
+        }
+      }
+
+      // Symptoms Section
+      .symptoms-section,
+      .vet-notes {
+        margin: 16px 0;
+        padding: 12px;
+        background: var(--ion-color-light);
+        border-radius: 8px;
+
+        .symptoms-header,
+        .vet-notes-header {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-bottom: 6px;
+          font-size: 0.9rem;
+          color: var(--ion-color-dark);
+
+          ion-icon {
+            font-size: 1rem;
+          }
+        }
+
+        .symptoms-text,
+        .vet-notes-text {
+          margin: 0;
+          font-size: 0.85rem;
+          color: var(--ion-color-medium);
+          line-height: 1.4;
+        }
+      }
+
+      .symptoms-section {
+        border-left: 3px solid var(--ion-color-warning);
+      }
+
+      .vet-notes {
+        border-left: 3px solid var(--ion-color-primary);
+      }
+    }
+
+    // Action Buttons
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+
+      .action-btn {
+        --border-radius: 20px;
+        font-weight: 600;
+
+        ion-icon {
+          font-size: 1rem;
+        }
+      }
+    }
+
+    // Footer
+    .appointment-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ion-color-light-shade);
+
+      .created-date {
+        color: var(--ion-color-medium);
+        font-size: 0.8rem;
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-danger-rgb), 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(var(--ion-color-danger-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--ion-color-danger-rgb), 0);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-2px);
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .appointments-container {
+    padding: 8px;
+  }
+
+  .appointment-item {
+    --padding-start: 12px;
+    --padding-end: 12px;
+
+    .appointment-content {
+      .appointment-header {
+        flex-direction: column;
+        align-items: flex-start;
+
+        .status-badges {
+          width: 100%;
+          justify-content: flex-start;
+        }
+      }
+
+      .appointment-details {
+        .detail-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+
+      .action-buttons {
+        justify-content: center;
+      }
+    }
+  }
+
+  .filters-card {
+    .filter-actions {
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+
+      .results-count {
+        align-self: flex-end;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-section {
+    ion-col {
+      size: 6;
+    }
+  }
+
+  .appointment-content {
+    .action-buttons {
+      .action-btn {
+        flex: 1;
+        min-width: 120px;
+      }
+    }
+  }
+}
+
+// Dark mode adjustments
+@media (prefers-color-scheme: dark) {
+  .appointment-item {
+    .appointment-content {
+      .symptoms-section,
+      .vet-notes {
+        background: rgba(255, 255, 255, 0.05);
+      }
+    }
+  }
+}

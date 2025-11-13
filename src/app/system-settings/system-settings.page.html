@@ -1,0 +1,398 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>System Settings</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="runSystemDiagnostics()" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="medical"></ion-icon>
+        Diagnostics
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="settings-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <form *ngIf="!isLoading" [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
+      
+      <!-- General Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>General Settings</ion-card-title>
+          <ion-card-subtitle>Basic system configuration</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Application Name *</ion-label>
+                  <ion-input formControlName="appName" type="text"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="appName?.invalid && appName?.touched" color="danger" class="error-message">
+                  <small *ngIf="appName?.errors?.['required']">Application name is required</small>
+                  <small *ngIf="appName?.errors?.['minlength']">Minimum 2 characters required</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Application Version *</ion-label>
+                  <ion-input formControlName="appVersion" type="text"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Maximum Users *</ion-label>
+                  <ion-input formControlName="maxUsers" type="number"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="maxUsers?.invalid && maxUsers?.touched" color="danger" class="error-message">
+                  <small *ngIf="maxUsers?.errors?.['required']">Maximum users is required</small>
+                  <small *ngIf="maxUsers?.errors?.['min']">Must be at least 1</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Maintenance Mode</ion-label>
+                  <ion-toggle formControlName="maintenanceMode"></ion-toggle>
+                </ion-item>
+                <ion-note color="medium">When enabled, regular users cannot access the system</ion-note>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Notification Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Notification Settings</ion-card-title>
+          <ion-card-subtitle>Configure how users receive notifications</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label>Email Notifications</ion-label>
+                  <ion-toggle formControlName="emailNotifications"></ion-toggle>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label>SMS Notifications</ion-label>
+                  <ion-toggle formControlName="smsNotifications"></ion-toggle>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label>Push Notifications</ion-label>
+                  <ion-toggle formControlName="pushNotifications"></ion-toggle>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Security Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Security Settings</ion-card-title>
+          <ion-card-subtitle>Configure system security and access controls</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid formGroupName="passwordPolicy">
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Minimum Password Length *</ion-label>
+                  <ion-input formControlName="minLength" type="number"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Require Uppercase Letters</ion-label>
+                  <ion-toggle formControlName="requireUppercase"></ion-toggle>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Require Lowercase Letters</ion-label>
+                  <ion-toggle formControlName="requireLowercase"></ion-toggle>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Require Numbers</ion-label>
+                  <ion-toggle formControlName="requireNumbers"></ion-toggle>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Require Special Characters</ion-label>
+                  <ion-toggle formControlName="requireSpecialChars"></ion-toggle>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Session Timeout (minutes) *</ion-label>
+                  <ion-select formControlName="sessionTimeout" interface="action-sheet">
+                    <ion-select-option *ngFor="let timeout of sessionTimeouts" [value]="timeout.value">
+                      {{ timeout.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Two-Factor Authentication</ion-label>
+                  <ion-toggle formControlName="twoFactorAuth"></ion-toggle>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Backup Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Backup Settings</ion-card-title>
+          <ion-card-subtitle>Configure automatic backups and data retention</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label>Automatic Backups</ion-label>
+                  <ion-toggle formControlName="autoBackup"></ion-toggle>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Backup Frequency *</ion-label>
+                  <ion-select formControlName="backupFrequency" interface="action-sheet">
+                    <ion-select-option *ngFor="let freq of backupFrequencies" [value]="freq.value">
+                      {{ freq.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Backup Retention (days) *</ion-label>
+                  <ion-input formControlName="backupRetention" type="number"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="backupRetention?.invalid && backupRetention?.touched" color="danger" class="error-message">
+                  <small *ngIf="backupRetention?.errors?.['required']">Backup retention is required</small>
+                  <small *ngIf="backupRetention?.errors?.['min']">Must be at least 1 day</small>
+                  <small *ngIf="backupRetention?.errors?.['max']">Maximum 365 days</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- System Limits -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>System Limits</ion-card-title>
+          <ion-card-subtitle>Configure system capacity and limits</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Maximum Farmers *</ion-label>
+                  <ion-input formControlName="maxFarmers" type="number"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="maxFarmers?.invalid && maxFarmers?.touched" color="danger" class="error-message">
+                  <small *ngIf="maxFarmers?.errors?.['required']">Maximum farmers is required</small>
+                  <small *ngIf="maxFarmers?.errors?.['min']">Must be at least 1</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Max Livestock per Farmer *</ion-label>
+                  <ion-input formControlName="maxLivestockPerFarmer" type="number"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="maxLivestockPerFarmer?.invalid && maxLivestockPerFarmer?.touched" color="danger" class="error-message">
+                  <small *ngIf="maxLivestockPerFarmer?.errors?.['required']">Maximum livestock is required</small>
+                  <small *ngIf="maxLivestockPerFarmer?.errors?.['min']">Must be at least 1</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Maximum File Size (MB) *</ion-label>
+                  <ion-select formControlName="maxFileSize" interface="action-sheet">
+                    <ion-select-option *ngFor="let size of fileSizeLimits" [value]="size.value">
+                      {{ size.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Email Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Email Settings</ion-card-title>
+          <ion-card-subtitle>Configure SMTP server for email notifications</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">SMTP Server *</ion-label>
+                  <ion-input formControlName="smtpServer" type="text"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="smtpServer?.invalid && smtpServer?.touched" color="danger" class="error-message">
+                  <small *ngIf="smtpServer?.errors?.['required']">SMTP server is required</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">SMTP Port *</ion-label>
+                  <ion-input formControlName="smtpPort" type="number"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="smtpPort?.invalid && smtpPort?.touched" color="danger" class="error-message">
+                  <small *ngIf="smtpPort?.errors?.['required']">SMTP port is required</small>
+                  <small *ngIf="smtpPort?.errors?.['min']">Port must be between 1 and 65535</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">SMTP Username</ion-label>
+                  <ion-input formControlName="smtpUsername" type="email"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="smtpUsername?.invalid && smtpUsername?.touched" color="danger" class="error-message">
+                  <small *ngIf="smtpUsername?.errors?.['email']">Please enter a valid email address</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">SMTP Password</ion-label>
+                  <ion-input formControlName="smtpPassword" type="password" placeholder="Leave blank to keep current"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Analytics Settings -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Analytics & Privacy</ion-card-title>
+          <ion-card-subtitle>Configure data collection and privacy settings</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Track Usage Analytics</ion-label>
+                  <ion-toggle formControlName="trackUsage"></ion-toggle>
+                </ion-item>
+                <ion-note color="medium">Collect anonymous usage data to improve the system</ion-note>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label>Share Analytics Data</ion-label>
+                  <ion-toggle formControlName="shareAnalytics"></ion-toggle>
+                </ion-item>
+                <ion-note color="medium">Share aggregated analytics with development team</ion-note>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <ion-button type="submit" color="primary" [disabled]="settingsForm.invalid || isSaving">
+          <ion-icon slot="start" name="save"></ion-icon>
+          Save Settings
+        </ion-button>
+
+        <ion-button fill="outline" color="medium" (click)="resetToDefaults()" [disabled]="isSaving">
+          <ion-icon slot="start" name="refresh"></ion-icon>
+          Reset to Defaults
+        </ion-button>
+
+        <ion-button fill="outline" color="warning" (click)="clearCache()" [disabled]="isSaving">
+          <ion-icon slot="start" name="trash"></ion-icon>
+          Clear Cache
+        </ion-button>
+      </div>
+    </form>
+
+    <!-- System Information -->
+    <ion-card *ngIf="currentSettings">
+      <ion-card-header>
+        <ion-card-title>System Information</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item>
+            <ion-label>Last Updated</ion-label>
+            <ion-text slot="end">{{ currentSettings.lastUpdated | date:'medium' }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Updated By</ion-label>
+            <ion-text slot="end">{{ currentSettings.updatedBy }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Current Version</ion-label>
+            <ion-text slot="end">{{ currentSettings.appVersion }}</ion-text>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

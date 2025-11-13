@@ -1,0 +1,181 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>My Profile</ion-title>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="!isEditing" (click)="toggleEdit()">
+        <ion-icon slot="icon-only" name="create"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="profile-container">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading your profile...</p>
+    </div>
+
+    <!-- Profile Content -->
+    <div *ngIf="!isLoading && userProfile" class="profile-content">
+      <!-- Profile Header -->
+      <ion-card class="profile-header">
+        <ion-card-content>
+          <div class="avatar-section">
+            <div class="profile-avatar">
+              {{ getUserInitials() }}
+            </div>
+            <div class="profile-info">
+              <h2>{{ userProfile.name }} {{ userProfile.surname }}</h2>
+              <p class="role-badge">{{ userProfile.role | titlecase }}</p>
+              <p class="member-since">Member since {{ getMemberSince() }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Profile Details -->
+      <ion-card class="profile-details">
+        <ion-card-header>
+          <ion-card-title>Personal Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list lines="none">
+            <!-- Name -->
+            <ion-item>
+              <ion-label position="stacked">First Name</ion-label>
+              <ion-input 
+                [value]="isEditing ? editData.name : userProfile.name" 
+                [readonly]="!isEditing"
+                (ionInput)="onInputChange('name', $event)"
+                placeholder="First Name">
+              </ion-input>
+            </ion-item>
+
+            <!-- Surname -->
+            <ion-item>
+              <ion-label position="stacked">Last Name</ion-label>
+              <ion-input 
+                [value]="isEditing ? editData.surname : userProfile.surname" 
+                [readonly]="!isEditing"
+                (ionInput)="onInputChange('surname', $event)"
+                placeholder="Last Name">
+              </ion-input>
+            </ion-item>
+
+            <!-- Email (Read-only) -->
+            <ion-item>
+              <ion-label position="stacked">Email Address</ion-label>
+              <ion-input 
+                [value]="userProfile.email" 
+                readonly
+                placeholder="Email">
+              </ion-input>
+              <ion-note slot="end" *ngIf="userProfile.emailVerified" color="success">
+                Verified
+              </ion-note>
+              <ion-note slot="end" *ngIf="!userProfile.emailVerified" color="warning">
+                Not Verified
+              </ion-note>
+            </ion-item>
+
+            <!-- Contact -->
+            <ion-item>
+              <ion-label position="stacked">Phone Number</ion-label>
+              <ion-input 
+                [value]="isEditing ? editData.contact : userProfile.contact" 
+                [readonly]="!isEditing"
+                (ionInput)="onInputChange('contact', $event)"
+                placeholder="Phone Number"
+                type="tel">
+              </ion-input>
+            </ion-item>
+
+            <!-- National ID (Read-only) -->
+            <ion-item>
+              <ion-label position="stacked">National ID</ion-label>
+              <ion-input 
+                [value]="userProfile.nationalId" 
+                readonly
+                placeholder="National ID">
+              </ion-input>
+            </ion-item>
+
+            <!-- Address -->
+            <ion-item>
+              <ion-label position="stacked">Address</ion-label>
+              <ion-textarea 
+                [value]="isEditing ? editData.address : userProfile.address" 
+                [readonly]="!isEditing"
+                (ionInput)="onInputChange('address', $event)"
+                placeholder="Full Address"
+                rows="3">
+              </ion-textarea>
+            </ion-item>
+
+            <!-- Role (Read-only) -->
+            <ion-item>
+              <ion-label position="stacked">Role</ion-label>
+              <ion-input 
+                [value]="userProfile.role" 
+                readonly
+                placeholder="Role">
+              </ion-input>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Account Status -->
+      <ion-card class="account-status">
+        <ion-card-header>
+          <ion-card-title>Account Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list lines="none">
+            <ion-item>
+              <ion-label>Account Status</ion-label>
+              <ion-badge slot="end" [color]="userProfile.userStatus === 'active' ? 'success' : 'danger'">
+                {{ userProfile.userStatus | titlecase }}
+              </ion-badge>
+            </ion-item>
+            <ion-item>
+              <ion-label>Last Login</ion-label>
+              <ion-text slot="end">{{ getLastLogin() }}</ion-text>
+            </ion-item>
+            <ion-item>
+              <ion-label>Email Verified</ion-label>
+              <ion-badge slot="end" [color]="userProfile.emailVerified ? 'success' : 'warning'">
+                {{ userProfile.emailVerified ? 'Yes' : 'No' }}
+              </ion-badge>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Edit Actions -->
+      <div *ngIf="isEditing" class="edit-actions">
+        <ion-button expand="block" color="primary" (click)="updateProfile()">
+          Save Changes
+        </ion-button>
+        <ion-button expand="block" fill="outline" (click)="cancelEdit()">
+          Cancel
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!isLoading && !userProfile" class="error-state">
+      <ion-icon name="alert-circle" size="large"></ion-icon>
+      <h3>Profile Not Found</h3>
+      <p>Unable to load your profile information.</p>
+      <ion-button (click)="loadUserProfile()">Try Again</ion-button>
+    </div>
+  </div>
+</ion-content>

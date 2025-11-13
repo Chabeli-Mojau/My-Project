@@ -1,0 +1,116 @@
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-text {
+    h2 {
+      margin: 0;
+      font-size: 1.8em;
+      font-weight: bold;
+    }
+    
+    p {
+      margin: 4px 0 0 0;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.programs-list {
+  .program-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    
+    ion-avatar {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ion-color-light);
+      
+      ion-icon {
+        font-size: 24px;
+      }
+    }
+  }
+}
+
+.predictions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  
+  .prediction-card {
+    .prediction-stats {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      margin-bottom: 16px;
+      
+      .stat {
+        strong {
+          display: block;
+          font-size: 1.5em;
+          font-weight: bold;
+        }
+        
+        small {
+          color: var(--ion-color-medium);
+        }
+      }
+    }
+  }
+}
+
+.objective-item {
+  margin-bottom: 8px;
+  
+  ion-item {
+    --padding-start: 0;
+  }
+}
+
+// Risk level styling
+.risk-low {
+  color: var(--ion-color-success);
+  font-weight: bold;
+}
+
+.risk-medium {
+  color: var(--ion-color-warning);
+  font-weight: bold;
+}
+
+.risk-high {
+  color: var(--ion-color-danger);
+  font-weight: bold;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .predictions-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-item {
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+// Chart container styling
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+}
+
+// Program status badges
+ion-badge {
+  font-size: 0.8em;
+  padding: 4px 8px;
+}

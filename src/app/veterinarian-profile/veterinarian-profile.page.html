@@ -1,0 +1,643 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/vet-dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Veterinarian Profile</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleEdit()" *ngIf="!isEditing && activeTab === 'profile'">
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="goToDashboard()">
+        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [value]="activeTab" (ionChange)="setActiveTab($event.detail.value)">
+      <ion-segment-button value="profile">
+        <ion-label>Profile</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="security">
+        <ion-label>Security</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="stats">
+        <ion-label>Statistics</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Profile Tab -->
+  <div *ngIf="activeTab === 'profile'">
+    
+    <!-- Profile Header -->
+    <ion-card *ngIf="veterinarianProfile && !isEditing">
+      <ion-card-content class="profile-header">
+        <div class="profile-avatar">
+          <div class="avatar-circle">
+            {{ getUserInitials() }}
+          </div>
+        </div>
+        <div class="profile-info">
+          <h2>{{ getFullName() }}</h2>
+          <p class="specialization">{{ getSpecializationWithExperience() }}</p>
+          <p class="license">License: {{ veterinarianProfile.licenseNumber }}</p>
+          <ion-badge *ngIf="veterinarianProfile.clinicName" color="primary">
+            {{ veterinarianProfile.clinicName }}
+          </ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Edit Profile Form -->
+    <form *ngIf="isEditing" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Personal Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">First Name *</ion-label>
+                  <ion-input formControlName="name" type="text"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="name?.invalid && name?.touched">
+                  <small>{{ getErrorMessage(name) }}</small>
+                </ion-text>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Last Name *</ion-label>
+                  <ion-input formControlName="surname" type="text"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="surname?.invalid && surname?.touched">
+                  <small>{{ getErrorMessage(surname) }}</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Contact Number *</ion-label>
+                  <ion-input formControlName="contact" type="tel" placeholder="+266XXXXXXXX"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="contact?.invalid && contact?.touched">
+                  <small>{{ getErrorMessage(contact) }}</small>
+                </ion-text>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Email *</ion-label>
+                  <ion-input formControlName="email" type="email"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="email?.invalid && email?.touched">
+                  <small>{{ getErrorMessage(email) }}</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Address *</ion-label>
+                  <ion-textarea formControlName="address" rows="2"></ion-textarea>
+                </ion-item>
+                <ion-text color="danger" *ngIf="address?.invalid && address?.touched">
+                  <small>{{ getErrorMessage(address) }}</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Professional Information -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Professional Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Specialization *</ion-label>
+                  <ion-select formControlName="specialization">
+                    <ion-select-option value="">Select Specialization</ion-select-option>
+                    <ion-select-option *ngFor="let spec of specializations" [value]="spec">
+                      {{ spec }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <ion-text color="danger" *ngIf="specialization?.invalid && specialization?.touched">
+                  <small>{{ getErrorMessage(specialization) }}</small>
+                </ion-text>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">License Number *</ion-label>
+                  <ion-input formControlName="licenseNumber" type="text"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="licenseNumber?.invalid && licenseNumber?.touched">
+                  <small>{{ getErrorMessage(licenseNumber) }}</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Years of Experience *</ion-label>
+                  <ion-input formControlName="yearsOfExperience" type="number"></ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="yearsOfExperience?.invalid && yearsOfExperience?.touched">
+                  <small>{{ getErrorMessage(yearsOfExperience) }}</small>
+                </ion-text>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Consultation Fee (M)</ion-label>
+                  <ion-input formControlName="consultationFee" type="number"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Qualifications</ion-label>
+                  <ion-textarea formControlName="qualifications" rows="2" 
+                    placeholder="List your qualifications separated by commas"></ion-textarea>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Professional Bio</ion-label>
+                  <ion-textarea formControlName="bio" rows="3" 
+                    placeholder="Tell farmers about your expertise and approach..."></ion-textarea>
+                </ion-item>
+                <ion-text color="danger" *ngIf="bio?.invalid && bio?.touched">
+                  <small>{{ getErrorMessage(bio) }}</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Clinic Information -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Clinic Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Clinic Name</ion-label>
+                  <ion-input formControlName="clinicName" type="text"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Clinic Contact</ion-label>
+                  <ion-input formControlName="clinicContact" type="tel" placeholder="+266XXXXXXXX"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Clinic Address</ion-label>
+                  <ion-textarea formControlName="clinicAddress" rows="2"></ion-textarea>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Availability & Services -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Availability & Services</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <!-- Working Hours -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Working Hours</ion-label>
+            </ion-item-divider>
+            <ion-grid formGroupName="workingHours">
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Start Time</ion-label>
+                    <ion-input formControlName="start" type="time"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">End Time</ion-label>
+                    <ion-input formControlName="end" type="time"></ion-input>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <!-- Availability Days -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Available Days</ion-label>
+            </ion-item-divider>
+            <ion-grid formGroupName="availability">
+              <ion-row>
+                <ion-col size="6" size-sm="3" *ngFor="let day of daysOfWeek">
+                  <ion-item>
+                    <ion-label>{{ day | titlecase }}</ion-label>
+                    <ion-checkbox [formControlName]="day" slot="start"></ion-checkbox>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <!-- Services Offered -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Services Offered</ion-label>
+            </ion-item-divider>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12" size-sm="6" *ngFor="let service of availableServices">
+                  <ion-item>
+                    <ion-label>{{ service }}</ion-label>
+                    <ion-checkbox 
+                      [checked]="isServiceSelected(service)"
+                      (ionChange)="toggleService(service)"
+                      slot="start">
+                    </ion-checkbox>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item-group>
+
+          <!-- Emergency Contact -->
+          <ion-item-group>
+            <ion-item-divider>
+              <ion-label>Emergency Contact</ion-label>
+            </ion-item-divider>
+            <ion-item>
+              <ion-label position="stacked">Emergency Contact Number</ion-label>
+              <ion-input formControlName="emergencyContact" type="tel" placeholder="+266XXXXXXXX"></ion-input>
+            </ion-item>
+            <ion-text color="danger" *ngIf="emergencyContact?.invalid && emergencyContact?.touched">
+              <small>{{ getErrorMessage(emergencyContact) }}</small>
+            </ion-text>
+          </ion-item-group>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Form Actions -->
+      <ion-card>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-button expand="block" type="submit" color="primary" [disabled]="profileForm.invalid || isLoading">
+                  <ion-icon name="save-outline" slot="start"></ion-icon>
+                  {{ isLoading ? 'Saving...' : 'Save Changes' }}
+                </ion-button>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <ion-button expand="block" color="medium" fill="outline" (click)="toggleEdit()" [disabled]="isLoading">
+                  <ion-icon name="close-outline" slot="start"></ion-icon>
+                  Cancel
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </form>
+
+    <!-- View Profile (Read-only) -->
+    <div *ngIf="!isEditing && veterinarianProfile">
+      <!-- Professional Details Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Professional Details</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-label>
+                <h3>Specialization</h3>
+                <p>{{ veterinarianProfile.specialization }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>
+                <h3>License Number</h3>
+                <p>{{ veterinarianProfile.licenseNumber }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>
+                <h3>Experience</h3>
+                <p>{{ veterinarianProfile.yearsOfExperience }} years</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="veterinarianProfile.consultationFee">
+              <ion-label>
+                <h3>Consultation Fee</h3>
+                <p>M {{ veterinarianProfile.consultationFee }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Bio Card -->
+      <ion-card *ngIf="veterinarianProfile.bio">
+        <ion-card-header>
+          <ion-card-title>Professional Bio</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>{{ veterinarianProfile.bio }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Qualifications Card -->
+      <ion-card *ngIf="veterinarianProfile.qualifications && veterinarianProfile.qualifications.length > 0">
+        <ion-card-header>
+          <ion-card-title>Qualifications</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item *ngFor="let qualification of veterinarianProfile.qualifications">
+              <ion-label>{{ qualification }}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Services Card -->
+      <ion-card *ngIf="veterinarianProfile.services && veterinarianProfile.services.length > 0">
+        <ion-card-header>
+          <ion-card-title>Services Offered</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-chip *ngFor="let service of veterinarianProfile.services" color="primary" outline="true">
+            <ion-label>{{ service }}</ion-label>
+          </ion-chip>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Availability Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Availability</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-label>
+                <h3>Working Hours</h3>
+                <p>{{ veterinarianProfile.workingHours.start }} - {{ veterinarianProfile.workingHours.end }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label>
+                <h3>Available Days</h3>
+                <p>
+                  <span *ngFor="let day of daysOfWeek"
+                        class="day-badge"
+                        [class.available]="veterinarianProfile.availability[day]">
+                    {{ day.slice(0, 3) | uppercase }}
+                  </span>
+                </p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Contact Information -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Contact Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-icon name="call-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Primary Contact</h3>
+                <p>{{ veterinarianProfile.contact }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="veterinarianProfile.clinicContact">
+              <ion-icon name="business-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Clinic Contact</h3>
+                <p>{{ veterinarianProfile.clinicContact }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="veterinarianProfile.emergencyContact">
+              <ion-icon name="warning-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Emergency Contact</h3>
+                <p>{{ veterinarianProfile.emergencyContact }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-icon name="mail-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Email</h3>
+                <p>{{ veterinarianProfile.email }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-icon name="location-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Address</h3>
+                <p>{{ veterinarianProfile.address }}</p>
+              </ion-label>
+            </ion-item>
+            <ion-item *ngIf="veterinarianProfile.clinicAddress">
+              <ion-icon name="business-outline" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Clinic Address</h3>
+                <p>{{ veterinarianProfile.clinicAddress }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- Security Tab -->
+  <div *ngIf="activeTab === 'security'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Change Password</ion-card-title>
+        <ion-card-subtitle>Update your account password</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+          <ion-item>
+            <ion-label position="stacked">Current Password *</ion-label>
+            <ion-input formControlName="currentPassword" type="password"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="currentPassword?.invalid && currentPassword?.touched">
+            <small>{{ getErrorMessage(currentPassword) }}</small>
+          </ion-text>
+
+          <ion-item>
+            <ion-label position="stacked">New Password *</ion-label>
+            <ion-input formControlName="newPassword" type="password"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="newPassword?.invalid && newPassword?.touched">
+            <small>{{ getErrorMessage(newPassword) }}</small>
+          </ion-text>
+
+          <!-- Password Requirements -->
+          <div class="password-requirements" *ngIf="newPassword?.value">
+            <ion-text [color]="hasMinLength() ? 'success' : 'danger'">
+              <small>• At least 8 characters</small>
+            </ion-text><br>
+            <ion-text [color]="hasUpperCase() ? 'success' : 'danger'">
+              <small>• One uppercase letter</small>
+            </ion-text><br>
+            <ion-text [color]="hasLowerCase() ? 'success' : 'danger'">
+              <small>• One lowercase letter</small>
+            </ion-text><br>
+            <ion-text [color]="hasNumbers() ? 'success' : 'danger'">
+              <small>• One number</small>
+            </ion-text><br>
+            <ion-text [color]="hasSpecialChar() ? 'success' : 'danger'">
+              <small>• One special character</small>
+            </ion-text>
+          </div>
+
+          <ion-item>
+            <ion-label position="stacked">Confirm New Password *</ion-label>
+            <ion-input formControlName="confirmPassword" type="password"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+            <small>{{ getErrorMessage(confirmPassword) }}</small>
+          </ion-text>
+
+          <ion-button expand="block" type="submit" color="primary" 
+                     [disabled]="passwordForm.invalid" class="ion-margin-top">
+            <ion-icon name="key-outline" slot="start"></ion-icon>
+            Change Password
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Security Tips -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Security Tips</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item>
+            <ion-icon name="shield-checkmark-outline" slot="start" color="success"></ion-icon>
+            <ion-label>
+              <h3>Use a Strong Password</h3>
+              <p>Include uppercase, lowercase, numbers, and special characters</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="refresh-outline" slot="start" color="warning"></ion-icon>
+            <ion-label>
+              <h3>Change Password Regularly</h3>
+              <p>Update your password every 3-6 months</p>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+            <ion-label>
+              <h3>Log Out from Shared Devices</h3>
+              <p>Always sign out when using public computers</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Statistics Tab -->
+  <div *ngIf="activeTab === 'stats'">
+    <!-- Statistics Cards -->
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-sm="6" size-md="3" *ngFor="let stat of stats">
+          <ion-card [color]="stat.color">
+            <ion-card-content class="stat-card">
+              <div class="stat-icon">
+                <ion-icon [name]="stat.icon"></ion-icon>
+              </div>
+              <div class="stat-content">
+                <h2>{{ stat.value }}</h2>
+                <h3>{{ stat.title }}</h3>
+                <p>{{ stat.description }}</p>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Recent Activities -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Recent Activities</ion-card-title>
+        <ion-card-subtitle>Your latest appointments and activities</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let activity of recentActivities">
+            <ion-icon 
+              [name]="activity.type === 'appointment' ? 'calendar-outline' : 'notifications-outline'" 
+              slot="start"
+              [color]="activity.type === 'appointment' ? 'primary' : 'warning'">
+            </ion-icon>
+            <ion-label>
+              <h3>{{ activity.title }}</h3>
+              <p>{{ activity.description }}</p>
+              <p *ngIf="activity.animalName" class="activity-meta">
+                {{ activity.animalName }} • {{ activity.ownerName }}
+              </p>
+            </ion-label>
+            <ion-note slot="end">{{ activity.time }}</ion-note>
+          </ion-item>
+        </ion-list>
+
+        <div *ngIf="recentActivities.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="calendar-outline" size="large" color="medium"></ion-icon>
+          <h3>No Recent Activities</h3>
+          <p>Your recent activities will appear here</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

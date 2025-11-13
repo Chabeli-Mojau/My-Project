@@ -1,0 +1,95 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* Dark mode disabled - forcing light mode */
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+// Force light mode globally
+html, body {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+// Override any dark mode classes
+.dark, [data-theme="dark"] {
+  --ion-background-color: #ffffff !important;
+  --ion-text-color: #000000 !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+// Ensure cards and content have light backgrounds
+ion-content {
+  --background: #ffffff;
+  --color: #000000;
+  background-color: #ffffff !important;
+}
+
+ion-card {
+  --background: #ffffff;
+  --color: #000000;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+ion-item {
+  --background: #ffffff;
+  --color: #000000;
+}
+
+ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: #ffffff;
+}
+
+// Add to global.scss for consistent styling across the app
+.settings-page {
+  ion-header {
+    ion-toolbar {
+      --background: linear-gradient(135deg, var(--ion-color-primary) 0%, #3880ff 100%);
+      
+      ion-title {
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Smooth transitions for all pages
+* {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}

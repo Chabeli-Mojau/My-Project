@@ -1,0 +1,12 @@
+.form-container {
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+ion-item {
+  margin-bottom: 10px;
+}

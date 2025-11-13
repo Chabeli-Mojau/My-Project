@@ -1,0 +1,59 @@
+// Add these styles to your existing farmer-livestock.page.scss
+
+.gender-badge {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: bold;
+  
+  &.male {
+    color: var(--ion-color-primary);
+  }
+  
+  &.female {
+    color: var(--ion-color-danger);
+  }
+}
+
+// Health status styles for avatars
+.animal-avatar {
+  &.healthy {
+    background: var(--ion-color-success);
+  }
+  
+  &.sick {
+    background: var(--ion-color-warning);
+  }
+  
+  &.critical {
+    background: var(--ion-color-danger);
+  }
+  
+  &.recovering {
+    background: var(--ion-color-tertiary);
+  }
+}
+
+// Form improvements
+ion-alert {
+  .alert-radio-group {
+    border-top: 1px solid var(--ion-color-light);
+  }
+  
+  .alert-radio-label {
+    white-space: normal !important;
+  }
+}
+
+// Health status badges
+.health-status {
+  margin-top: 4px;
+  
+  ion-badge {
+    margin-right: 8px;
+  }
+  
+  .vaccination-info {
+    font-size: 12px;
+    color: var(--ion-color-medium);
+  }
+}

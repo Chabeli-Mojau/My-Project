@@ -1,0 +1,237 @@
+.farmers-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.center-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-icon {
+    font-size: 32px;
+    opacity: 0.8;
+  }
+  
+  .stat-info {
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      margin: 0;
+    }
+  }
+}
+
+.filters-section {
+  margin-bottom: 24px;
+}
+
+.filters-grid {
+  padding: 0;
+  
+  ion-row {
+    margin-bottom: 8px;
+  }
+}
+
+.farmers-list {
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--ion-color-medium);
+    }
+    
+    p {
+      margin: 0;
+      color: var(--ion-color-medium);
+    }
+  }
+}
+
+.farmer-card {
+  margin-bottom: 16px;
+}
+
+.farmer-header {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  
+  .farmer-avatar {
+    flex-shrink: 0;
+    
+    .avatar-initials {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--ion-color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    
+    .avatar-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+  
+  .farmer-info {
+    flex: 1;
+    
+    .farmer-title {
+      margin-bottom: 12px;
+      
+      h3 {
+        margin: 0 0 4px 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      
+      .farmer-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        
+        .status-badge {
+          text-transform: capitalize;
+        }
+        
+        .farmer-email {
+          font-size: 14px;
+          color: var(--ion-color-medium);
+        }
+      }
+    }
+    
+    .farmer-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      
+      .detail-row {
+        display: flex;
+        gap: 8px;
+        
+        .detail-label {
+          font-weight: 500;
+          color: var(--ion-color-medium);
+          min-width: 60px;
+        }
+        
+        .detail-value {
+          color: var(--ion-color-dark);
+        }
+      }
+    }
+  }
+  
+  .farmer-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ion-color-light);
+  padding-top: 16px;
+}
+
+.farmer-details {
+  p {
+    margin: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    
+    strong {
+      min-width: 120px;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .farmers-container {
+    padding: 8px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .farmer-header {
+    flex-direction: column;
+    text-align: center;
+    
+    .farmer-avatar {
+      align-self: center;
+    }
+    
+    .farmer-details {
+      grid-template-columns: 1fr;
+    }
+    
+    .farmer-actions {
+      align-self: center;
+    }
+  }
+  
+  .quick-actions {
+    flex-direction: column;
+    
+    ion-button {
+      width: 100%;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .farmer-meta {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+}

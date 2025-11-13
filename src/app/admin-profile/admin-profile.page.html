@@ -1,0 +1,242 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Admin Profile</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="showAccountStats()">
+        <ion-icon slot="icon-only" name="stats-chart"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="profile-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <!-- Profile Header -->
+    <div *ngIf="!isLoading && adminProfile" class="profile-header">
+      <div class="avatar-section">
+        <div class="avatar-container">
+          <img *ngIf="profileImageUrl" [src]="profileImageUrl" alt="Profile" class="profile-image">
+          <div *ngIf="!profileImageUrl" class="profile-initials">
+            {{ getInitials() }}
+          </div>
+          <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none">
+          <ion-button *ngIf="isEditing" fill="clear" size="small" (click)="fileInput.click()" class="edit-photo-btn">
+            <ion-icon name="camera"></ion-icon>
+          </ion-button>
+        </div>
+        <h2>{{ adminProfile.name }} {{ adminProfile.surname }}</h2>
+        <p class="role-badge">Administrator</p>
+        <p class="email">{{ adminProfile.email }}</p>
+      </div>
+
+      <div class="action-buttons">
+        <ion-button *ngIf="!isEditing" fill="solid" color="primary" (click)="toggleEdit()">
+          <ion-icon slot="start" name="create"></ion-icon>
+          Edit Profile
+        </ion-button>
+        <ion-button *ngIf="!isChangingPassword" fill="outline" color="medium" (click)="togglePasswordChange()">
+          <ion-icon slot="start" name="key"></ion-icon>
+          Change Password
+        </ion-button>
+        <ion-button fill="outline" color="success" (click)="exportProfileData()">
+          <ion-icon slot="start" name="download"></ion-icon>
+          Export Data
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Profile Form -->
+    <form *ngIf="adminProfile" [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Personal Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">First Name</ion-label>
+                  <ion-input formControlName="name" [readonly]="!isEditing"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="name?.invalid && name?.touched" color="danger" class="error-message">
+                  <small *ngIf="name?.errors?.['required']">First name is required</small>
+                  <small *ngIf="name?.errors?.['minlength']">Minimum 2 characters required</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Last Name</ion-label>
+                  <ion-input formControlName="surname" [readonly]="!isEditing"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="surname?.invalid && surname?.touched" color="danger" class="error-message">
+                  <small *ngIf="surname?.errors?.['required']">Last name is required</small>
+                  <small *ngIf="surname?.errors?.['minlength']">Minimum 2 characters required</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Contact Number</ion-label>
+                  <ion-input formControlName="contact" type="tel" [readonly]="!isEditing"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="contact?.invalid && contact?.touched" color="danger" class="error-message">
+                  <small *ngIf="contact?.errors?.['required']">Contact number is required</small>
+                  <small *ngIf="contact?.errors?.['pattern']">Format: +266XXXXXXXX</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">National ID</ion-label>
+                  <ion-input formControlName="nationalId" [readonly]="!isEditing"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="nationalId?.invalid && nationalId?.touched" color="danger" class="error-message">
+                  <small *ngIf="nationalId?.errors?.['required']">National ID is required</small>
+                  <small *ngIf="nationalId?.errors?.['pattern']">Must be 12 digits</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Address</ion-label>
+                  <ion-textarea formControlName="address" [readonly]="!isEditing" rows="3"></ion-textarea>
+                </ion-item>
+                <ion-text *ngIf="address?.invalid && address?.touched" color="danger" class="error-message">
+                  <small *ngIf="address?.errors?.['required']">Address is required</small>
+                  <small *ngIf="address?.errors?.['minlength']">Minimum 5 characters required</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Edit Form Buttons -->
+      <div *ngIf="isEditing" class="form-actions">
+        <ion-button type="submit" color="primary" [disabled]="profileForm.invalid || isLoading">
+          <ion-icon slot="start" name="save"></ion-icon>
+          Save Changes
+        </ion-button>
+        <ion-button fill="outline" color="medium" (click)="toggleEdit()" [disabled]="isLoading">
+          Cancel
+        </ion-button>
+      </div>
+    </form>
+
+    <!-- Password Change Form -->
+    <form *ngIf="isChangingPassword" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Change Password</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12">
+                <ion-item>
+                  <ion-label position="stacked">Current Password</ion-label>
+                  <ion-input formControlName="currentPassword" type="password"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="currentPassword?.invalid && currentPassword?.touched" color="danger" class="error-message">
+                  <small *ngIf="currentPassword?.errors?.['required']">Current password is required</small>
+                  <small *ngIf="currentPassword?.errors?.['minlength']">Minimum 8 characters required</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">New Password</ion-label>
+                  <ion-input formControlName="newPassword" type="password"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="newPassword?.invalid && newPassword?.touched" color="danger" class="error-message">
+                  <small *ngIf="newPassword?.errors?.['required']">New password is required</small>
+                  <small *ngIf="newPassword?.errors?.['minlength']">Minimum 8 characters required</small>
+                  <small *ngIf="newPassword?.errors?.['pattern']">Must include uppercase, lowercase, number, and special character</small>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="12" size-md="6">
+                <ion-item>
+                  <ion-label position="stacked">Confirm New Password</ion-label>
+                  <ion-input formControlName="confirmPassword" type="password"></ion-input>
+                </ion-item>
+                <ion-text *ngIf="confirmPassword?.invalid && confirmPassword?.touched" color="danger" class="error-message">
+                  <small *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</small>
+                  <small *ngIf="passwordForm.errors?.['mismatch']">Passwords do not match</small>
+                </ion-text>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <div class="password-requirements">
+            <p><strong>Password must contain:</strong></p>
+            <ul>
+              <li [class.valid]="newPassword?.value?.length >= 8">At least 8 characters</li>
+              <li [class.valid]="hasUpperCase()">One uppercase letter</li>
+              <li [class.valid]="hasLowerCase()">One lowercase letter</li>
+              <li [class.valid]="hasNumber()">One number</li>
+              <li [class.valid]="hasSpecialChar()">One special character</li>
+            </ul>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="form-actions">
+        <ion-button type="submit" color="primary" [disabled]="passwordForm.invalid || isLoading">
+          <ion-icon slot="start" name="key"></ion-icon>
+          Change Password
+        </ion-button>
+        <ion-button fill="outline" color="medium" (click)="togglePasswordChange()" [disabled]="isLoading">
+          Cancel
+        </ion-button>
+      </div>
+    </form>
+
+    <!-- Account Information (Read-only) -->
+    <ion-card *ngIf="adminProfile && !isEditing">
+      <ion-card-header>
+        <ion-card-title>Account Information</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item>
+            <ion-label>User ID</ion-label>
+            <ion-text slot="end">{{ adminProfile.uid }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Email</ion-label>
+            <ion-text slot="end">{{ adminProfile.email }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Role</ion-label>
+            <ion-text slot="end" color="primary">{{ adminProfile.role }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Account Created</ion-label>
+            <ion-text slot="end">{{ adminProfile.createdAt | date:'medium' }}</ion-text>
+          </ion-item>
+          <ion-item>
+            <ion-label>Last Login</ion-label>
+            <ion-text slot="end">{{ adminProfile.lastLogin ? (adminProfile.lastLogin | date:'medium') : 'Never' }}</ion-text>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

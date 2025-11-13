@@ -1,0 +1,96 @@
+.farmer-appointments-page {
+  ion-segment {
+    margin: 16px 0;
+  }
+
+  ion-card {
+    margin: 16px;
+  }
+
+  .vet-item {
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --inner-padding-end: 8px;
+  }
+
+  .appointment-card {
+    margin: 8px 0;
+    
+    ion-avatar {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      ion-icon {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    
+    ion-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--ion-color-medium);
+    }
+    
+    p {
+      margin: 0 0 20px 0;
+      color: var(--ion-color-medium-shade);
+    }
+  }
+
+  .time-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .time-slot {
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ion-color-medium);
+    background: var(--ion-color-light);
+    
+    &.available {
+      border-color: var(--ion-color-success);
+      background: var(--ion-color-success-tint);
+    }
+    
+    &.selected {
+      border-color: var(--ion-color-primary);
+      background: var(--ion-color-primary);
+      color: white;
+    }
+    
+    &.unavailable {
+      border-color: var(--ion-color-medium);
+      background: var(--ion-color-medium-tint);
+      color: var(--ion-color-medium-shade);
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .farmer-appointments-page {
+    ion-card {
+      margin: 8px;
+    }
+    
+    .time-slots-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}

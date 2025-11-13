@@ -1,0 +1,232 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Farmers Management</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="addNewFarmer()" fill="solid" color="success" size="small">
+        <ion-icon slot="start" name="person-add"></ion-icon>
+        Add Farmer
+      </ion-button>
+      <ion-button (click)="exportToCSV()" fill="outline" color="light" size="small">
+        <ion-icon slot="start" name="download"></ion-icon>
+        Export
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="farmers-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <!-- Statistics Cards -->
+    <div *ngIf="!isLoading" class="stats-grid">
+      <ion-card color="primary">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="people" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.total }}</div>
+              <div class="stat-label">Total Farmers</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="success">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="checkmark-circle" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.active }}</div>
+              <div class="stat-label">Active</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="warning">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="time" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.pending }}</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card color="danger">
+        <ion-card-content>
+          <div class="stat-item">
+            <ion-icon name="alert-circle" class="stat-icon"></ion-icon>
+            <div class="stat-info">
+              <div class="stat-value">{{ stats.suspended + stats.inactive }}</div>
+              <div class="stat-label">Inactive/Suspended</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Search and Filters -->
+    <div *ngIf="!isLoading" class="filters-section">
+      <ion-card>
+        <ion-card-content>
+          <!-- Search Bar -->
+          <ion-searchbar 
+            [value]="searchQuery"
+            (ionInput)="onSearchChange($event)"
+            placeholder="Search by name, email, farm name, or national ID..."
+            animated
+            debounce="300">
+          </ion-searchbar>
+
+          <!-- Filters -->
+          <ion-grid class="filters-grid">
+            <ion-row>
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Status</ion-label>
+                  <ion-select [value]="filter.status" (ionChange)="filter.status = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let status of statuses" [value]="status.value">
+                      {{ status.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Location</ion-label>
+                  <ion-select [value]="filter.location" (ionChange)="filter.location = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let location of locations" [value]="location.value">
+                      {{ location.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+
+              <ion-col size="12" size-md="4">
+                <ion-item>
+                  <ion-label position="stacked">Farm Type</ion-label>
+                  <ion-select [value]="filter.farmType" (ionChange)="filter.farmType = $event.detail.value; onFilterChange()">
+                    <ion-select-option *ngFor="let type of farmTypes" [value]="type.value">
+                      {{ type.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+
+            <ion-row>
+              <ion-col size="12">
+                <ion-button fill="outline" color="medium" size="small" (click)="clearFilters()">
+                  <ion-icon slot="start" name="refresh"></ion-icon>
+                  Clear Filters
+                </ion-button>
+                <ion-note color="medium" style="margin-left: 12px;">
+                  Showing {{ filteredFarmers.length }} of {{ farmers.length }} farmers
+                </ion-note>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Farmers List -->
+    <div *ngIf="!isLoading" class="farmers-list">
+      <ion-card *ngIf="filteredFarmers.length === 0">
+        <ion-card-content class="empty-state">
+          <ion-icon name="people" color="medium" class="empty-icon"></ion-icon>
+          <h3>No farmers found</h3>
+          <p>Try adjusting your search or filters</p>
+        </ion-card-content>
+      </ion-card>
+
+      <div *ngFor="let farmer of filteredFarmers" class="farmer-card">
+        <ion-card>
+          <ion-card-content>
+            <div class="farmer-header">
+              <div class="farmer-avatar">
+                <div class="avatar-initials" *ngIf="!farmer.profileImage">
+                  {{ getInitials(farmer.name, farmer.surname) }}
+                </div>
+                <img *ngIf="farmer.profileImage" [src]="farmer.profileImage" alt="Profile" class="avatar-image">
+              </div>
+              
+              <div class="farmer-info">
+                <div class="farmer-title">
+                  <h3>{{ farmer.name }} {{ farmer.surname }}</h3>
+                  <div class="farmer-meta">
+                    <ion-badge [color]="getStatusColor(farmer.status)" class="status-badge">
+                      {{ farmer.status }}
+                    </ion-badge>
+                    <span class="farmer-email">{{ farmer.email }}</span>
+                  </div>
+                </div>
+                
+                <div class="farmer-details">
+                  <div class="detail-row">
+                    <span class="detail-label">Farm:</span>
+                    <span class="detail-value">{{ farmer.farmName }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Location:</span>
+                    <span class="detail-value">{{ farmer.farmLocation }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">{{ farmer.farmType }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Animals:</span>
+                    <span class="detail-value">{{ farmer.totalAnimals || 0 }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="farmer-actions">
+                <ion-button fill="clear" size="small" (click)="viewFarmerDetails(farmer)">
+                  <ion-icon slot="icon-only" name="eye"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" (click)="editFarmer(farmer)">
+                  <ion-icon slot="icon-only" name="create"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" (click)="sendMessageToFarmer(farmer)">
+                  <ion-icon slot="icon-only" name="mail"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" size="small" color="danger" (click)="deleteFarmer(farmer)">
+                  <ion-icon slot="icon-only" name="trash"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <ion-button *ngIf="farmer.status !== 'active'" fill="outline" size="small" color="success" (click)="updateFarmerStatus(farmer, 'active')">
+                Activate
+              </ion-button>
+              <ion-button *ngIf="farmer.status !== 'inactive'" fill="outline" size="small" color="medium" (click)="updateFarmerStatus(farmer, 'inactive')">
+                Deactivate
+              </ion-button>
+              <ion-button *ngIf="farmer.status !== 'suspended'" fill="outline" size="small" color="danger" (click)="updateFarmerStatus(farmer, 'suspended')">
+                Suspend
+              </ion-button>
+              <ion-button fill="outline" size="small" color="primary" (click)="viewFarmerLivestock(farmer)">
+                View Livestock
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+</ion-content>

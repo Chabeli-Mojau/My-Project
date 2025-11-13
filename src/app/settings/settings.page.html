@@ -1,0 +1,278 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list lines="full">
+    <!-- Profile Settings -->
+    <ion-list-header color="light">
+      <ion-label>Profile Information</ion-label>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-label position="stacked">First Name</ion-label>
+      <ion-input [(ngModel)]="settings.name" placeholder="Enter your first name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Last Name</ion-label>
+      <ion-input [(ngModel)]="settings.surname" placeholder="Enter your last name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Email</ion-label>
+      <ion-input [(ngModel)]="settings.email" type="email" readonly></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Phone Number</ion-label>
+      <ion-input [(ngModel)]="settings.phone" type="tel" placeholder="+266"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Farm Name</ion-label>
+      <ion-input [(ngModel)]="settings.farmName" placeholder="Enter your farm name"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Location</ion-label>
+      <ion-input [(ngModel)]="settings.location" placeholder="Enter your location"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">District</ion-label>
+      <ion-select [(ngModel)]="settings.district" placeholder="Select district">
+        <ion-select-option *ngFor="let district of districts" [value]="district">
+          {{ district }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-button expand="block" color="primary" (click)="saveProfileSettings()">
+        <ion-icon slot="start" name="save"></ion-icon>
+        Save Profile
+      </ion-button>
+    </ion-item>
+
+    <!-- AI Features Section -->
+    <ion-list-header color="light">
+      <ion-label>AI Assistant Features</ion-label>
+      <ion-button fill="clear" size="small" (click)="testAIFeatures()">
+        <ion-icon name="help-circle"></ion-icon>
+      </ion-button>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.aiPreferences.healthMonitoring"></ion-toggle>
+      <ion-label>
+        <h3>Health Monitoring AI</h3>
+        <p>Predict health issues before they occur</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.aiPreferences.breedingPredictions"></ion-toggle>
+      <ion-label>
+        <h3>Breeding Predictions</h3>
+        <p>Optimize breeding cycles and predict births</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.aiPreferences.priceForecasts"></ion-toggle>
+      <ion-label>
+        <h3>Market Price AI</h3>
+        <p>Get price forecasts and selling recommendations</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.aiPreferences.diseaseAlerts"></ion-toggle>
+      <ion-label>
+        <h3>Disease Alert System</h3>
+        <p>Early warnings for common livestock diseases</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-button expand="block" color="tertiary" (click)="saveAISettings()">
+        <ion-icon slot="start" name="hardware-chip"></ion-icon>
+        Save AI Preferences
+      </ion-button>
+    </ion-item>
+
+    <!-- Notifications -->
+    <ion-list-header color="light">
+      <ion-label>Notifications</ion-label>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.notifications.healthAlerts"></ion-toggle>
+      <ion-label>
+        <h3>Health Alerts</h3>
+        <p>Get notified about animal health issues</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.notifications.breedingAlerts"></ion-toggle>
+      <ion-label>
+        <h3>Breeding Alerts</h3>
+        <p>Notifications for breeding cycles and births</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.notifications.marketUpdates"></ion-toggle>
+      <ion-label>
+        <h3>Market Updates</h3>
+        <p>Latest market prices and trends</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.notifications.priceAlerts"></ion-toggle>
+      <ion-label>
+        <h3>Price Alerts</h3>
+        <p>Get notified when prices reach your targets</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.notifications.aiInsights"></ion-toggle>
+      <ion-label>
+        <h3>AI Insights</h3>
+        <p>Receive smart recommendations from AI</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-button expand="block" color="primary" fill="outline" (click)="saveNotificationSettings()">
+        Save Notification Settings
+      </ion-button>
+    </ion-item>
+
+    <!-- Privacy -->
+    <ion-list-header color="light">
+      <ion-label>Privacy & Data</ion-label>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.privacy.shareData"></ion-toggle>
+      <ion-label>
+        <h3>Share Anonymous Data</h3>
+        <p>Help improve the app by sharing usage data</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.privacy.showContact"></ion-toggle>
+      <ion-label>
+        <h3>Show Contact in Market</h3>
+        <p>Display your contact info in market listings</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-toggle [(ngModel)]="settings.privacy.showLocation"></ion-toggle>
+      <ion-label>
+        <h3>Show Location</h3>
+        <p>Display your location in market listings</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-button expand="block" color="primary" fill="outline" (click)="savePrivacySettings()">
+        Save Privacy Settings
+      </ion-button>
+    </ion-item>
+
+    <!-- Change Password -->
+    <ion-list-header color="light">
+      <ion-label>Change Password</ion-label>
+    </ion-list-header>
+
+    <ion-item>
+      <ion-label position="stacked">Current Password</ion-label>
+      <ion-input [(ngModel)]="currentPassword" type="password" placeholder="Enter current password"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">New Password</ion-label>
+      <ion-input [(ngModel)]="newPassword" type="password" placeholder="Enter new password"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="stacked">Confirm New Password</ion-label>
+      <ion-input [(ngModel)]="confirmPassword" type="password" placeholder="Confirm new password"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-button expand="block" color="warning" (click)="changePassword()">
+        <ion-icon slot="start" name="key"></ion-icon>
+        Change Password
+      </ion-button>
+    </ion-item>
+
+    <!-- Data Management -->
+    <ion-list-header color="light">
+      <ion-label>Data Management</ion-label>
+    </ion-list-header>
+
+    <ion-item button (click)="exportData()">
+      <ion-icon slot="start" name="download" color="primary"></ion-icon>
+      <ion-label>
+        <h3>Export Data</h3>
+        <p>Download all your livestock data</p>
+      </ion-label>
+    </ion-item>
+
+    <!-- Account Actions -->
+    <ion-list-header color="light">
+      <ion-label>Account</ion-label>
+    </ion-list-header>
+
+    <ion-item button (click)="deleteAccount()" color="danger">
+      <ion-icon slot="start" name="trash" color="danger"></ion-icon>
+      <ion-label color="danger">
+        <h3>Delete Account</h3>
+        <p>Permanently delete your account and all data</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- App Info -->
+  <ion-card class="app-info-card">
+    <ion-card-header>
+      <ion-card-title>App Information</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-label>Version</ion-label>
+          <ion-note slot="end">1.0.0</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Developed For</ion-label>
+          <ion-note slot="end">Lesotho Farmers</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>AI Ready</ion-label>
+          <ion-note slot="end" color="success">Enabled</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Support</ion-label>
+          <ion-note slot="end">support@livestockmanager.com</ion-note>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

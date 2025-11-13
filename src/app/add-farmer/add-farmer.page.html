@@ -1,0 +1,268 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Add New Farmer</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goBack()" fill="outline" color="light">
+        Cancel
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Progress Bar -->
+  <ion-toolbar color="light">
+    <ion-progress-bar [value]="progressPercentage / 100" color="primary"></ion-progress-bar>
+    <ion-text class="step-indicator">
+      Step {{ currentStep }} of {{ totalSteps }}
+    </ion-text>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="form-container">
+    <!-- Loading Spinner -->
+    <ion-spinner *ngIf="isLoading" class="center-spinner"></ion-spinner>
+
+    <form [formGroup]="farmerForm" (ngSubmit)="addFarmer()">
+      <!-- Step 1: Personal Information -->
+      <div *ngIf="currentStep === 1" class="form-step">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Personal Information</ion-card-title>
+            <ion-card-subtitle>Enter the farmer's personal details</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">First Name *</ion-label>
+                    <ion-input formControlName="name" type="text" placeholder="Enter first name"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="name?.invalid && name?.touched" color="danger" class="error-message">
+                    <small *ngIf="name?.errors?.['required']">First name is required</small>
+                    <small *ngIf="name?.errors?.['minlength']">Minimum 2 characters required</small>
+                    <small *ngIf="name?.errors?.['pattern']">Only letters and spaces allowed</small>
+                  </ion-text>
+                </ion-col>
+
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Last Name *</ion-label>
+                    <ion-input formControlName="surname" type="text" placeholder="Enter last name"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="surname?.invalid && surname?.touched" color="danger" class="error-message">
+                    <small *ngIf="surname?.errors?.['required']">Last name is required</small>
+                    <small *ngIf="surname?.errors?.['minlength']">Minimum 2 characters required</small>
+                    <small *ngIf="surname?.errors?.['pattern']">Only letters and spaces allowed</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Email Address *</ion-label>
+                    <ion-input formControlName="email" type="email" placeholder="Enter email address"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="email?.invalid && email?.touched" color="danger" class="error-message">
+                    <small *ngIf="email?.errors?.['required']">Email is required</small>
+                    <small *ngIf="email?.errors?.['email'] || email?.errors?.['pattern']">Please enter a valid email address</small>
+                  </ion-text>
+                </ion-col>
+
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Contact Number *</ion-label>
+                    <ion-input formControlName="contact" type="tel" placeholder="+266XXXXXXXX"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="contact?.invalid && contact?.touched" color="danger" class="error-message">
+                    <small *ngIf="contact?.errors?.['required']">Contact number is required</small>
+                    <small *ngIf="contact?.errors?.['pattern'] || contact?.errors?.['invalidPhone']">Format: +266XXXXXXXX</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">National ID *</ion-label>
+                    <ion-input formControlName="nationalId" type="text" placeholder="12-digit national ID"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="nationalId?.invalid && nationalId?.touched" color="danger" class="error-message">
+                    <small *ngIf="nationalId?.errors?.['required']">National ID is required</small>
+                    <small *ngIf="nationalId?.errors?.['pattern']">Must be exactly 12 digits</small>
+                    <small *ngIf="nationalId?.errors?.['consecutiveDigits']">National ID appears to be invalid</small>
+                  </ion-text>
+                </ion-col>
+
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Address *</ion-label>
+                    <ion-input formControlName="address" type="text" placeholder="Enter full address"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="address?.invalid && address?.touched" color="danger" class="error-message">
+                    <small *ngIf="address?.errors?.['required']">Address is required</small>
+                    <small *ngIf="address?.errors?.['minlength']">Minimum 5 characters required</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Step 2: Farm Information -->
+      <div *ngIf="currentStep === 2" class="form-step">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Farm Information</ion-card-title>
+            <ion-card-subtitle>Enter details about the farm</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                  <ion-item>
+                    <ion-label position="stacked">Farm Name *</ion-label>
+                    <ion-input formControlName="farmName" type="text" placeholder="Enter farm name"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="farmName?.invalid && farmName?.touched" color="danger" class="error-message">
+                    <small *ngIf="farmName?.errors?.['required']">Farm name is required</small>
+                    <small *ngIf="farmName?.errors?.['minlength']">Minimum 2 characters required</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Farm Location *</ion-label>
+                    <ion-select formControlName="farmLocation" placeholder="Select district">
+                      <ion-select-option *ngFor="let district of districts" [value]="district">
+                        {{ district }}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                  <ion-text *ngIf="farmLocation?.invalid && farmLocation?.touched" color="danger" class="error-message">
+                    <small *ngIf="farmLocation?.errors?.['required']">Farm location is required</small>
+                  </ion-text>
+                </ion-col>
+
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Farm Type *</ion-label>
+                    <ion-select formControlName="farmType" placeholder="Select farm type">
+                      <ion-select-option *ngFor="let type of farmTypes" [value]="type">
+                        {{ type }}
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                  <ion-text *ngIf="farmType?.invalid && farmType?.touched" color="danger" class="error-message">
+                    <small *ngIf="farmType?.errors?.['required']">Farm type is required</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Farm Size (Hectares) *</ion-label>
+                    <ion-input formControlName="farmSize" type="number" placeholder="Enter farm size"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="farmSize?.invalid && farmSize?.touched" color="danger" class="error-message">
+                    <small *ngIf="farmSize?.errors?.['required']">Farm size is required</small>
+                    <small *ngIf="farmSize?.errors?.['min']">Farm size must be positive</small>
+                    <small *ngIf="farmSize?.errors?.['max']">Farm size seems too large</small>
+                  </ion-text>
+                </ion-col>
+
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Years Farming *</ion-label>
+                    <ion-input formControlName="yearsFarming" type="number" placeholder="Enter years"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="yearsFarming?.invalid && yearsFarming?.touched" color="danger" class="error-message">
+                    <small *ngIf="yearsFarming?.errors?.['required']">Years farming is required</small>
+                    <small *ngIf="yearsFarming?.errors?.['min']">Years cannot be negative</small>
+                    <small *ngIf="yearsFarming?.errors?.['max']">Please enter a valid number of years</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Step 3: Livestock Information -->
+      <div *ngIf="currentStep === 3" class="form-step">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Livestock Information</ion-card-title>
+            <ion-card-subtitle>Select livestock types and enter animal count</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                  <ion-item>
+                    <ion-label position="stacked">Livestock Types *</ion-label>
+                  </ion-item>
+                  <ion-text *ngIf="livestockTypesControl?.invalid && livestockTypesControl?.touched" color="danger" class="error-message">
+                    <small *ngIf="livestockTypesControl?.errors?.['required']">Please select at least one livestock type</small>
+                  </ion-text>
+                  
+                  <div class="livestock-types-grid">
+                    <ion-chip *ngFor="let type of livestockTypes" 
+                             [color]="isLivestockTypeSelected(type) ? 'primary' : 'medium'"
+                             (click)="toggleLivestockType(type)"
+                             class="livestock-chip">
+                      <ion-label>{{ type }}</ion-label>
+                      <ion-icon *ngIf="isLivestockTypeSelected(type)" name="checkmark"></ion-icon>
+                    </ion-chip>
+                  </div>
+                </ion-col>
+              </ion-row>
+
+              <ion-row>
+                <ion-col size="12" size-md="6">
+                  <ion-item>
+                    <ion-label position="stacked">Total Number of Animals *</ion-label>
+                    <ion-input formControlName="totalAnimals" type="number" placeholder="Enter total animals"></ion-input>
+                  </ion-item>
+                  <ion-text *ngIf="totalAnimals?.invalid && totalAnimals?.touched" color="danger" class="error-message">
+                    <small *ngIf="totalAnimals?.errors?.['required']">Total animals is required</small>
+                    <small *ngIf="totalAnimals?.errors?.['min']">Must have at least 1 animal</small>
+                    <small *ngIf="totalAnimals?.errors?.['max']">Number seems too large</small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="navigation-buttons">
+        <ion-button *ngIf="currentStep > 1" fill="outline" color="medium" (click)="previousStep()" [disabled]="isLoading">
+          <ion-icon slot="start" name="arrow-back"></ion-icon>
+          Previous
+        </ion-button>
+
+        <ion-button *ngIf="currentStep < totalSteps" fill="solid" color="primary" (click)="nextStep()" [disabled]="isLoading">
+          Next
+          <ion-icon slot="end" name="arrow-forward"></ion-icon>
+        </ion-button>
+
+        <ion-button *ngIf="currentStep === totalSteps" fill="solid" color="success" type="submit" [disabled]="farmerForm.invalid || isLoading">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Add Farmer to System
+        </ion-button>
+      </div>
+    </form>
+  </div>
+</ion-content>

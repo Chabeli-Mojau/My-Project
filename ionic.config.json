@@ -1,0 +1,10 @@
+{
+  "name": "animalCare",
+  "integrations": {
+    "capacitor": {
+      "enabled": false
+    },
+    "cordova": {}
+  },
+  "type": "angular"
+}

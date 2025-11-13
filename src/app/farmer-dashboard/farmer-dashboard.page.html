@@ -1,0 +1,309 @@
+<ion-app>
+  <ion-split-pane contentId="main-content">
+    <!-- Sidebar Menu -->
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Livestock Manager</ion-title>
+          <ion-note>For Lesotho Farmers</ion-note>
+        </ion-toolbar>
+      </ion-header>
+      
+      <ion-content>
+        <ion-list lines="none">
+          <ion-menu-toggle auto-hide="false">
+            <ion-item 
+              [class.active]="selectedMenu === 'dashboard'" 
+              (click)="selectMenu('dashboard')" 
+              button>
+              <ion-icon slot="start" name="stats-chart"></ion-icon>
+              <ion-label>Dashboard</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'livestock'" 
+              (click)="navigateToLivestock()" 
+              button>
+              <ion-icon slot="start" name="paw"></ion-icon>
+              <ion-label>My Livestock</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'health'" 
+              (click)="selectMenu('health')" 
+              button>
+              <ion-icon slot="start" name="fitness"></ion-icon>
+              <ion-label>Health Records</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'breeding'" 
+              (click)="selectMenu('breeding')" 
+              button>
+              <ion-icon slot="start" name="heart"></ion-icon>
+              <ion-label>Breeding Cycle</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'feeding'" 
+              (click)="selectMenu('feeding')" 
+              button>
+              <ion-icon slot="start" name="restaurant"></ion-icon>
+              <ion-label>Feeding Schedule</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'market'" 
+              (click)="selectMenu('market')" 
+              button>
+              <ion-icon slot="start" name="cart"></ion-icon>
+              <ion-label>Market Access</ion-label>
+            </ion-item>
+
+            <!-- New Menu Items -->
+            <ion-item 
+              [class.active]="selectedMenu === 'reports'" 
+              (click)="selectMenu('reports')" 
+              button>
+              <ion-icon slot="start" name="document"></ion-icon>
+              <ion-label>Admin Reports</ion-label>
+              <ion-badge *ngIf="unreadReportsCount > 0" color="danger" slot="end">
+                {{ unreadReportsCount }}
+              </ion-badge>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'veterinarian'" 
+              (click)="selectMenu('veterinarian')" 
+              button>
+              <ion-icon slot="start" name="medkit"></ion-icon>
+              <ion-label>Book Vet</ion-label>
+            </ion-item>
+            
+            <ion-item 
+              [class.active]="selectedMenu === 'notifications'" 
+              (click)="selectMenu('notifications')" 
+              button>
+              <ion-icon slot="start" name="notifications"></ion-icon>
+              <ion-label>Notifications</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+        
+        <ion-list lines="none" class="sidebar-footer">
+          <ion-item>
+            <ion-label>
+              <p>Developed for Lesotho Farmers</p>
+              <p>v1.0.0</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ion-menu>
+
+    <!-- Main Content -->
+    <ion-content id="main-content">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+          </ion-buttons>
+          <ion-title>Farmer Dashboard</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="refreshData()">
+              <ion-icon slot="icon-only" name="refresh"></ion-icon>
+            </ion-button>
+            <ion-button (click)="presentUserMenu($event)">
+              <ion-avatar slot="icon-only" class="user-avatar">
+                {{ getUserInitials() }}
+              </ion-avatar>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <!-- Quick Actions -->
+      <ion-card class="quick-actions-card">
+        <ion-card-header>
+          <ion-card-title>Quick Actions</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6" size-md="3" *ngFor="let action of quickActions">
+                <ion-button 
+                  [color]="action.color" 
+                  expand="block" 
+                  fill="solid"
+                  (click)="performAction(action.action)"
+                  class="quick-action-button">
+                  <ion-icon [name]="action.icon" slot="start"></ion-icon>
+                  {{ action.label }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Stats Cards -->
+      <ion-grid class="stats-grid">
+        <ion-row>
+          <ion-col size="6" size-md="3" *ngFor="let stat of stats">
+            <ion-card class="stat-card" [class]="stat.type">
+              <ion-card-content>
+                <div class="stat-content">
+                  <div class="stat-icon">
+                    <ion-icon [name]="stat.icon"></ion-icon>
+                  </div>
+                  <div class="stat-info">
+                    <h3>{{ stat.value }}</h3>
+                    <p>{{ stat.label }}</p>
+                  </div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Charts Section -->
+      <ion-grid class="charts-grid">
+        <ion-row>
+          <ion-col size="12" size-lg="8">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>Livestock Distribution</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #livestockChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+          
+          <ion-col size="12" size-lg="4">
+            <ion-card class="chart-card">
+              <ion-card-header>
+                <ion-card-title>Health Status</ion-card-title>
+              </ion-card-header>
+              <ion-card-content>
+                <div class="chart-container">
+                  <canvas #healthChart></canvas>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- New Features Section -->
+      <ion-grid>
+        <ion-row>
+          <!-- Admin Reports -->
+          <ion-col size="12" size-lg="6">
+            <ion-card class="feature-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="document" slot="start"></ion-icon>
+                  Admin Reports
+                  <ion-badge *ngIf="unreadReportsCount > 0" color="danger" class="notification-badge">
+                    {{ unreadReportsCount }} new
+                  </ion-badge>
+                </ion-card-title>
+                <ion-button fill="clear" slot="end" (click)="navigateToReports()">View All</ion-button>
+              </ion-card-header>
+              <ion-card-content>
+                <div *ngIf="adminReports.length === 0" class="empty-state">
+                  <p>No reports available</p>
+                </div>
+                <ion-list lines="none" *ngIf="adminReports.length > 0">
+                  <ion-item 
+                    *ngFor="let report of adminReports.slice(0, 3)" 
+                    (click)="viewReport(report)"
+                    class="report-item"
+                    [class.unread]="!report.isRead">
+                    <ion-icon 
+                      [name]="report.priority === 'high' ? 'warning' : 'information-circle'" 
+                      [color]="report.priority === 'high' ? 'danger' : 'medium'"
+                      slot="start">
+                    </ion-icon>
+                    <ion-label>
+                      <h3>{{ report.title }}</h3>
+                      <p>{{ report.category }} • {{ formatDate(report.date) }}</p>
+                    </ion-label>
+                    <ion-badge [color]="report.priority === 'high' ? 'danger' : 'warning'" slot="end">
+                      {{ report.priority }}
+                    </ion-badge>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+
+          <!-- Veterinarian Appointments -->
+          <ion-col size="12" size-lg="6">
+            <ion-card class="feature-card">
+              <ion-card-header>
+                <ion-card-title>
+                  <ion-icon name="medkit" slot="start"></ion-icon>
+                  Vet Appointments
+                </ion-card-title>
+                <ion-button fill="clear" slot="end" (click)="quickBookVetAppointment()">
+                  Book Now
+                </ion-button>
+              </ion-card-header>
+              <ion-card-content>
+                <div *ngIf="upcomingAppointments.length === 0" class="empty-state">
+                  <p>No upcoming appointments</p>
+                  <ion-button (click)="quickBookVetAppointment()" size="small">
+                    Book Your First Appointment
+                  </ion-button>
+                </div>
+                <ion-list lines="none" *ngIf="upcomingAppointments.length > 0">
+                  <ion-item *ngFor="let appointment of upcomingAppointments" class="appointment-item">
+                    <ion-icon name="calendar" slot="start"></ion-icon>
+                    <ion-label>
+                      <h3>{{ appointment.reason }}</h3>
+                      <p>{{ formatDate(appointment.appointmentDate) }}</p>
+                      <p *ngIf="appointment.animalNames.length > 0">
+                        Animals: {{ appointment.animalNames.join(', ') }}
+                      </p>
+                    </ion-label>
+                    <ion-badge [color]="getAppointmentStatusColor(appointment.status)" slot="end">
+                      {{ appointment.status }}
+                    </ion-badge>
+                  </ion-item>
+                </ion-list>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Recent Activity -->
+      <ion-card class="activity-card">
+        <ion-card-header>
+          <ion-card-title>Recent Activity</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list lines="none">
+            <ion-item *ngFor="let activity of recentActivities" class="activity-item">
+              <div slot="start" class="activity-icon" [class]="activity.type">
+                <ion-icon [name]="activity.icon"></ion-icon>
+              </div>
+              <ion-label>
+                <h3>{{ activity.title }}</h3>
+                <p>{{ activity.description }}</p>
+              </ion-label>
+              <div slot="end" class="activity-time">
+                {{ activity.time }}
+              </div>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </ion-content>
+  </ion-split-pane>
+</ion-app>

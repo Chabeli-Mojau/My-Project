@@ -1,0 +1,265 @@
+.health-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.center-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.small-spinner {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  
+  .stat-icon {
+    font-size: 32px;
+    opacity: 0.8;
+  }
+  
+  .stat-info {
+    flex: 1;
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      margin: 0 0 4px 0;
+    }
+    
+    .stat-percentage {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ion-color-success);
+    }
+    
+    .stat-trend {
+      font-size: 12px;
+      font-weight: 500;
+      
+      &.high-risk {
+        color: var(--ion-color-danger);
+      }
+    }
+  }
+}
+
+.filters-section {
+  margin-bottom: 24px;
+}
+
+.filters-grid {
+  padding: 0;
+}
+
+.charts-section {
+  margin-bottom: 24px;
+  
+  .chart-container {
+    height: 300px;
+    position: relative;
+  }
+}
+
+.predictions-section {
+  margin-bottom: 24px;
+}
+
+.predictions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.prediction-card {
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid var(--ion-color-medium);
+  
+  &.high-risk {
+    border-left-color: var(--ion-color-danger);
+    background: rgba(var(--ion-color-danger-rgb), 0.05);
+  }
+  
+  &.medium-risk {
+    border-left-color: var(--ion-color-warning);
+    background: rgba(var(--ion-color-warning-rgb), 0.05);
+  }
+  
+  &.low-risk {
+    border-left-color: var(--ion-color-success);
+    background: rgba(var(--ion-color-success-rgb), 0.05);
+  }
+  
+  .prediction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    
+    h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      flex: 1;
+      margin-right: 12px;
+    }
+  }
+  
+  .prediction-details {
+    margin-bottom: 12px;
+    
+    .prediction-metric {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      
+      .metric-label {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+      }
+      
+      .metric-value {
+        font-size: 12px;
+        font-weight: 500;
+      }
+    }
+  }
+  
+  .prediction-actions {
+    display: flex;
+    gap: 8px;
+    
+    ion-button {
+      flex: 1;
+    }
+  }
+}
+
+.recent-cases-section {
+  .cases-list {
+    .case-item {
+      padding: 16px;
+      border-bottom: 1px solid var(--ion-color-light);
+      
+      &:last-child {
+        border-bottom: none;
+      }
+      
+      .case-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+        
+        .case-info {
+          h4 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+          }
+          
+          .case-owner {
+            margin: 0;
+            font-size: 12px;
+            color: var(--ion-color-medium);
+          }
+        }
+      }
+      
+      .case-details {
+        margin-bottom: 8px;
+        
+        p {
+          margin: 4px 0;
+          font-size: 14px;
+        }
+      }
+      
+      .case-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--ion-color-medium);
+      }
+    }
+  }
+}
+
+.prediction-details {
+  ul, ol {
+    margin: 8px 0;
+    padding-left: 20px;
+    
+    li {
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .health-container {
+    padding: 8px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .predictions-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .prediction-header {
+    flex-direction: column;
+    gap: 8px;
+    
+    h4 {
+      margin-right: 0 !important;
+    }
+  }
+  
+  .prediction-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .case-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .case-footer {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
